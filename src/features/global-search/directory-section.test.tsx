@@ -56,7 +56,7 @@ describe("DirectorySection", () => {
     expect(within(localRow).getByText("Local")).toBeInTheDocument();
     expect(within(localRow).getByText("Mounted on this server")).toBeInTheDocument();
     expect(within(localRow).getByText("Local release")).toBeInTheDocument();
-    expect(within(localRow).getByRole("link", { name: `Explore ${LOCAL_DATASET.name}` })).toHaveAttribute("href", "/");
+    expect(within(localRow).getByRole("link", { name: `Explore ${LOCAL_DATASET.name}` })).toHaveAttribute("href", "/local");
 
     const topmed = getDataset("ukb-topmed")!;
     const topmedRow = container.querySelector("#dataset-ukb-topmed") as HTMLElement;

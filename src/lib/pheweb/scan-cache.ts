@@ -27,13 +27,26 @@ type DiskLimits = Readonly<{
   entries: number;
   ttlMs: number;
 }>;
-/** Resolve effective disk cache limits, honoring `PHEWEB_SCAN_CACHE_MAX_ENTRIES` when set. */
+/** Resolve effective disk cache limits, honoring `PHEWEB_SCAN_CACHE_MAX_ENTRIES` and `PHEWEB_SCAN_CACHE_TTL_DAYS` (`0` = no expiry) when set. */
 export function configuredDiskScanLimits(): DiskLimits {
-  const raw = process.env.PHEWEB_SCAN_CACHE_MAX_ENTRIES?.trim();
-  if (!raw) return DISK_SCAN_LIMITS;
-  const parsed = Number(raw);
-  if (!Number.isSafeInteger(parsed) || parsed < 1) return DISK_SCAN_LIMITS;
-  return { ...DISK_SCAN_LIMITS, entries: parsed };
+  let entries: number = DISK_SCAN_LIMITS.entries;
+  let ttlMs: number = DISK_SCAN_LIMITS.ttlMs;
+  const rawEntries = process.env.PHEWEB_SCAN_CACHE_MAX_ENTRIES?.trim();
+  if (rawEntries) {
+    const parsed = Number(rawEntries);
+    if (Number.isSafeInteger(parsed) && parsed >= 1) entries = parsed;
+  }
+  const rawTtlDays = process.env.PHEWEB_SCAN_CACHE_TTL_DAYS?.trim();
+  if (rawTtlDays !== undefined && rawTtlDays !== "") {
+    const parsed = Number(rawTtlDays);
+    if (parsed === 0) {
+      ttlMs = Number.POSITIVE_INFINITY;
+    } else if (Number.isFinite(parsed) && parsed > 0) {
+      ttlMs = Math.round(parsed * 24 * 60 * 60 * 1000);
+    }
+  }
+  if (entries === DISK_SCAN_LIMITS.entries && ttlMs === DISK_SCAN_LIMITS.ttlMs) return DISK_SCAN_LIMITS;
+  return { ...DISK_SCAN_LIMITS, entries, ttlMs };
 }
 type SnapshotOptions = ScanOptions & {
   expected?: Pick<ManhattanScan, "consequenceCategory" | "afBounds">;

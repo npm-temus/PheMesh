@@ -6,9 +6,10 @@ Choose a study from the dataset dropdown in the top bar. Its name and genome
 build identify the results you are browsing. Switching studies opens that
 study's home page.
 
-When no local dataset is mounted, the local home page (`/`) shows setup
-guidance alongside the filterable directory of all 19 live public GWAS
-releases.
+The default landing page (`/`) always opens **All datasets** with cross-study
+search and the filterable directory of every available dataset (all 19 live
+public GWAS releases, plus the mounted local release at `/local` when
+configured).
 
 ## Search
 
@@ -146,7 +147,7 @@ The visible page data remains readable on screen.
 
 | What you see | Next step |
 | --- | --- |
-| Local dataset unavailable on `/` | Configure `PHEWEB_DATA_DIR` or browse any of the 19 public GWAS releases |
+| Local dataset unavailable on `/local` | Configure `PHEWEB_DATA_DIR` or browse any of the 19 public GWAS releases |
 | Public source unavailable | Retry the same study later; another study is not substituted |
 | Annotation layer unavailable | Read the association plot with the stated missing context |
 | Unknown phenotype or variant | Check the dataset, identifier, and assembly |

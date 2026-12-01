@@ -201,7 +201,7 @@ describe("renderHomePage", () => {
     for (const other of otherDatasets) {
       expect(
         within(directory).getByRole("link", { name: new RegExp(`^${escapeRegExp(other.name)}(?:\\s|$)`) }),
-      ).toHaveAttribute("href", other.source === "local" ? "/" : `/datasets/${other.id}`);
+      ).toHaveAttribute("href", other.source === "local" ? "/local" : `/datasets/${other.id}`);
     }
     expect(
       within(directory).queryByRole("link", { name: new RegExp(`^${escapeRegExp(dataset.name)}(?:\\s|$)`) }),
@@ -330,7 +330,7 @@ describe("renderHomePage", () => {
   });
 
   it("renders local dataset with ancestries metadata, locus example, and omits empty Strongest signals", async () => {
-    mocks.pathname = "/";
+    mocks.pathname = "/local";
     mocks.getCatalogCounts.mockReturnValue({ traits: 52, ancestries: 4, series: 208 });
     mocks.getHomeSummary.mockReturnValue({
       phenotypesWithHits: 18,
@@ -423,7 +423,7 @@ describe("renderHomePage", () => {
     try {
       const first = render(<DatasetProvider>{await renderHomePage({ dataset })}</DatasetProvider>);
       const directory = screen.getByRole("region", { name: "Explore other datasets" });
-      expect(within(directory).getByRole("link", { name: /Custom Cohort Study/ })).toHaveAttribute("href", "/");
+      expect(within(directory).getByRole("link", { name: /Custom Cohort Study/ })).toHaveAttribute("href", "/local");
       expect(within(directory).getByText("Custom mounted cohort description.")).toBeInTheDocument();
       expect(within(directory).getByText("12,345 participants")).toBeInTheDocument();
       first.unmount();

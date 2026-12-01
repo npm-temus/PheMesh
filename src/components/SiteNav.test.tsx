@@ -4,7 +4,7 @@ import { DatasetProvider } from "./DatasetProvider";
 import { DatasetAccessStatus } from "./DatasetSelector";
 import { SiteNav } from "./SiteNav";
 
-const navigation = vi.hoisted(() => ({ pathname: "/", search: "", replace: vi.fn(), refresh: vi.fn() }));
+const navigation = vi.hoisted(() => ({ pathname: "/local", search: "", replace: vi.fn(), refresh: vi.fn() }));
 vi.mock("next/navigation", () => ({
   usePathname: () => navigation.pathname,
   useSearchParams: () => new URLSearchParams(navigation.search),
@@ -12,7 +12,7 @@ vi.mock("next/navigation", () => ({
 }));
 
 beforeEach(() => {
-  navigation.pathname = "/";
+  navigation.pathname = "/local";
   navigation.search = "";
   navigation.replace.mockReset();
   navigation.refresh.mockReset();
@@ -76,11 +76,11 @@ it("shows Search, Compare variant, and About on /search", () => {
   }
 });
 
-it("shows All datasets navigation on / when no local dataset is mounted", () => {
+it.each([true, false])("shows All datasets navigation on / regardless of local mount state (localAvailable=%s)", (localAvailable) => {
   navigation.pathname = "/";
   navigation.search = "q=rs7903146";
   render(
-    <DatasetProvider localAvailable={false}>
+    <DatasetProvider localAvailable={localAvailable}>
       <DatasetAccessStatus />
       <SiteNav />
     </DatasetProvider>,
@@ -145,7 +145,7 @@ it("makes interaction discovery part of the CLSA navigation while preserving sou
   expect(screen.getByRole("link", { name: "Phenotypes" })).not.toHaveAttribute("aria-current");
 });
 
-it.each(["/", "/datasets/ukb-topmed"])("keeps the ordinary navigation unchanged for %s", (pathname) => {
+it.each(["/local", "/datasets/ukb-topmed"])("keeps the ordinary navigation unchanged for %s", (pathname) => {
   navigation.pathname = pathname;
   mount();
   expect(screen.queryByRole("link", { name: "Interactions" })).toBeNull();

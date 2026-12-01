@@ -106,7 +106,7 @@ mounted). Then check the application:
 
 | Check | Expected result |
 | --- | --- |
-| Open the home page (`/`) | Local dataset overview when mounted, or All datasets search + 19 public GWAS releases if unmounted |
+| Open the home page (`/`) | All datasets search + filterable directory (20 datasets with mounted local release at `/local`, or 19 public GWAS releases if unmounted) |
 | Open a public study | Results load; links keep the same `/datasets/<id>` prefix |
 | Open `/search?q=TCF7L2` and `/variants/compare?q=rs7903146` | Streaming results populate across datasets |
 | Open a known variant, gene, and region | Dataset, assembly, and group match your release |

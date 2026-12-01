@@ -3,6 +3,16 @@ output "alb_dns_name" {
   value       = aws_lb.phemesh.dns_name
 }
 
+output "cloudfront_domain_name" {
+  description = "CloudFront HTTPS domain name when enable_cloudfront_https=true."
+  value       = length(aws_cloudfront_distribution.phemesh) > 0 ? aws_cloudfront_distribution.phemesh[0].domain_name : ""
+}
+
+output "phemesh_url" {
+  description = "Primary public URL for PheMesh."
+  value       = var.acm_certificate_arn != "" ? "https://${aws_lb.phemesh.dns_name}" : (length(aws_cloudfront_distribution.phemesh) > 0 ? "https://${aws_cloudfront_distribution.phemesh[0].domain_name}" : "http://${aws_lb.phemesh.dns_name}")
+}
+
 output "ecr_repository_url" {
   description = "ECR repository URL to push the ARM64 PheMesh container image."
   value       = aws_ecr_repository.phemesh.repository_url

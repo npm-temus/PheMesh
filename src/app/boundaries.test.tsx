@@ -139,6 +139,29 @@ describe("(site) error and not-found boundaries", () => {
       </DatasetProvider>,
     );
     expect(screen.getByText("An unexpected error occurred while loading this page.")).toBeInTheDocument();
+
+    navigation.pathname = "/";
+    rerender(
+      <DatasetProvider localDataset={LOCAL_DATASET} localAvailable>
+        <SiteError error={err} retry={retry} />
+      </DatasetProvider>,
+    );
+    expect(screen.getByRole("link", { name: "Back to home" })).toHaveAttribute("href", "/");
+
+    navigation.pathname = "/phenotypes";
+    rerender(
+      <DatasetProvider localDataset={LOCAL_DATASET} localAvailable>
+        <SiteError error={err} retry={retry} />
+      </DatasetProvider>,
+    );
+    expect(screen.getByRole("link", { name: "Back to home" })).toHaveAttribute("href", "/local");
+
+    rerender(
+      <DatasetProvider localDataset={LOCAL_DATASET} localAvailable={false}>
+        <SiteError error={err} retry={retry} />
+      </DatasetProvider>,
+    );
+    expect(screen.getByRole("link", { name: "Back to home" })).toHaveAttribute("href", "/");
   });
 
   it("uses route-general copy, AA contrast, and 44px touch targets in (site)/not-found.tsx", async () => {

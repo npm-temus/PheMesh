@@ -333,3 +333,16 @@ it("waits for .scan-cache.lock release when PHEWEB_SCAN_CACHE_WAIT_LOCK_MS is se
     vi.unstubAllEnvs();
   }
 });
+
+it("honors PHEWEB_SCAN_CACHE_TTL_DAYS including 0 for no time-based expiry", () => {
+  try {
+    vi.stubEnv("PHEWEB_SCAN_CACHE_TTL_DAYS", "365");
+    expect(configuredDiskScanLimits().ttlMs).toBe(365 * 24 * 60 * 60 * 1000);
+    vi.stubEnv("PHEWEB_SCAN_CACHE_TTL_DAYS", "0");
+    expect(configuredDiskScanLimits().ttlMs).toBe(Number.POSITIVE_INFINITY);
+    vi.stubEnv("PHEWEB_SCAN_CACHE_TTL_DAYS", "-5");
+    expect(configuredDiskScanLimits().ttlMs).toBe(7 * 24 * 60 * 60 * 1000);
+  } finally {
+    vi.unstubAllEnvs();
+  }
+});

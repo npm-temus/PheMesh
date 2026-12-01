@@ -142,7 +142,7 @@ export function buildVerificationPagePlan(target) {
   // Feature controllers take decoded domain inputs. Actual Next route parsing,
   // proxy routing, and metadata are checked by test:smoke instead.
   return [
-    { route: "/", modulePath: "src/features/site-pages/home.tsx", exportName: "renderHomePage", props: {},
+    { route: "/local", modulePath: "src/features/site-pages/home.tsx", exportName: "renderHomePage", props: {},
       expectHeadings: target.hasReleaseNotes ? [{ tag: "h2", text: "Release notes" }] : [] },
     { route: "/phenotypes", modulePath: "src/features/site-pages/phenotypes.tsx", exportName: "renderPhenotypesPage", props: { searchParams: {} } },
     { route: "/top-hits", modulePath: "src/features/site-pages/top-hits.tsx", exportName: "renderTopHitsPage", props: {} },

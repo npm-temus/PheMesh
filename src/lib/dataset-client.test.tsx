@@ -115,13 +115,15 @@ describe("explicit client dataset scope", () => {
     expect(navigation.prefetch).toHaveBeenCalledExactlyOnceWith("/pheno/bmi");
   });
 
-  it("scopes root query and hash paths without a trailing slash on public datasets", () => {
+  it("scopes root query and hash paths without a trailing slash on public and local datasets", () => {
     const hrc = getDataset("ukb-saige")!;
     expect(scopeDatasetHref(hrc, "/")).toBe("/datasets/ukb-saige");
     expect(scopeDatasetHref(hrc, "/?tab=summary")).toBe("/datasets/ukb-saige?tab=summary");
     expect(scopeDatasetHref(hrc, "/#notes")).toBe("/datasets/ukb-saige#notes");
     expect(scopeDatasetHref(hrc, "/?tab=summary#notes")).toBe("/datasets/ukb-saige?tab=summary#notes");
-    expect(scopeDatasetHref(LOCAL_DATASET, "/?tab=summary")).toBe("/?tab=summary");
+    expect(scopeDatasetHref(LOCAL_DATASET, "/")).toBe("/local");
+    expect(scopeDatasetHref(LOCAL_DATASET, "/?tab=summary")).toBe("/local?tab=summary");
+    expect(scopeDatasetHref(LOCAL_DATASET, "/#notes")).toBe("/local#notes");
   });
 
   it("requires a confirmed genome build for local full-series exports", () => {

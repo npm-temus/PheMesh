@@ -13,7 +13,7 @@ static summary counts are not a guarantee of the current source contents.
 
 | Study | ID and home | Source contract | Build | Ancestry group | Modality |
 | --- | --- | --- | --- | --- | --- |
-| Local dataset (default label) | `local` · `/` | Local PheWeb 1 files | GRCh38 | Configurable in `dataset.json` (defaults to unverified until supplied) | Multi-domain |
+| Local dataset (default label) | `local` · `/local` | Local PheWeb 1 files | GRCh38 | Configurable in `dataset.json` (defaults to unverified until supplied) | Multi-domain |
 | UK Biobank TOPMed-imputed | `ukb-topmed` · `/datasets/ukb-topmed` | PheWeb 1 | GRCh38 | European | EHR & Disease |
 | UK Biobank HRC-imputed | `ukb-saige` · `/datasets/ukb-saige` | PheWeb 1 | GRCh37 | European | EHR & Disease |
 | FinnGen R13 | `finngen-r13` · `/datasets/finngen-r13` | FinnGen | GRCh38 | European | EHR & Disease |
@@ -40,12 +40,12 @@ provenance in `dataset.json` before publishing study-specific claims.
 
 ## URLs and selection
 
-Local routes include `/phenotypes`, `/pheno/<trait>`, `/variant/<id>`,
+Local routes include `/local`, `/phenotypes`, `/pheno/<trait>`, `/variant/<id>`,
 `/gene/<name>`, and `/region/<trait>/<region>`. Public equivalents begin
 with `/datasets/<dataset>`, such as `/datasets/ukb-topmed/pheno/250.2`,
 `/datasets/finngen-r13/pheno/E4_DM2`, or `/datasets/ukb-imaging/phenotypes`.
 Public data APIs use `/api/datasets/<dataset>/...`. Cross-dataset discovery and
-per-study search live at `/search`, and live allele-aligned cross-biobank
+per-study search live at `/` and `/search`, and live allele-aligned cross-biobank
 variant comparison lives at `/variants/compare` (backed by
 `/api/variants/compare`).
 

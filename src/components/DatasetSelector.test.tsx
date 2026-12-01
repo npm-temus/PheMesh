@@ -48,7 +48,7 @@ describe("dataset selection", () => {
     expect(navigation.push).toHaveBeenCalledExactlyOnceWith("/search");
   });
 
-  it.each(["/search", "/variants/compare", "/about/all"])("claims no single study on %s, selects the unified all-datasets option, and leaves it for any study chosen", (multiPath) => {
+  it.each(["/", "/search", "/variants/compare", "/about/all"])("claims no single study on %s, selects the unified all-datasets option, and leaves it for any study chosen", (multiPath) => {
     const originalPath = navigation.pathname;
     navigation.pathname = multiPath;
     navigation.push.mockReset();
@@ -61,12 +61,12 @@ describe("dataset selection", () => {
       expect(screen.getAllByText("All datasets")).toHaveLength(2);
       expect(screen.queryByText("GRCh38")).not.toBeInTheDocument();
       expect(screen.queryByText("GRCh37")).not.toBeInTheDocument();
-      expect(screen.getByRole("link", { name: "Search all datasets" })).toHaveAttribute("href", "/search");
+      expect(screen.getByRole("link", { name: "Search all datasets" })).toHaveAttribute("href", "/");
       expect(screen.getByText("Genome build varies by dataset")).toBeInTheDocument();
       expect(screen.getByRole("link", { name: "About" })).toHaveAttribute("href", "/about/all");
       // The URL names the local dataset by default; choosing it here is still a move.
       fireEvent.change(selector, { target: { value: "local" } });
-      expect(navigation.push).toHaveBeenCalledExactlyOnceWith("/");
+      expect(navigation.push).toHaveBeenCalledExactlyOnceWith("/local");
       fireEvent.change(selector, { target: { value: "all-datasets" } });
       expect(navigation.push).toHaveBeenCalledTimes(1);
     } finally {
@@ -149,12 +149,13 @@ describe("dataset selection", () => {
 
   it("uses mounted metadata for the local selector and branding without changing public study labels", () => {
     const originalPath = navigation.pathname;
-    navigation.pathname = "/";
+    navigation.pathname = "/local";
     const local = { ...LOCAL_DATASET, name: "Documented cohort R4", shortName: "Cohort R4" };
     const { rerender } = render(<DatasetProvider localDataset={local}><DatasetSelector /><DatasetBrand /></DatasetProvider>);
     expect(screen.getByRole("combobox", { name: "Dataset" })).toHaveValue("local");
     expect(screen.getByRole("option", { name: local.name })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: `${local.name} home` })).toHaveTextContent("Cohort R4");
+    expect(screen.getByRole("link", { name: `${local.name} home` })).toHaveAttribute("href", "/local");
     navigation.pathname = originalPath;
     rerender(<DatasetProvider localDataset={local}><DatasetSelector /><DatasetBrand /></DatasetProvider>);
     expect(screen.getByRole("link", { name: "UK Biobank HRC-imputed home" })).toBeInTheDocument();

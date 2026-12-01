@@ -21,7 +21,7 @@ import {
   GLOBAL_VARIANT_COMPARE_PATH,
   isAllDatasetsChromePath,
 } from "@/lib/datasets";
-import { useDataset, useLocalDatasetAvailable } from "./DatasetProvider";
+import { useDataset } from "./DatasetProvider";
 
 /** Strip `/datasets/<slug>` by segment so percent-encoded dataset slugs slice cleanly. */
 function sectionPathnameFor(pathname: string, datasetId: string, isPublic: boolean): string {
@@ -58,8 +58,7 @@ function resolveAllDatasetsItemHref(
 /** Reset the mobile disclosure when navigation changes. */
 export function SiteNav() {
   const pathname = usePathname();
-  const localAvailable = useLocalDatasetAvailable();
-  if (isAllDatasetsChromePath(pathname, localAvailable)) {
+  if (isAllDatasetsChromePath(pathname)) {
     return (
       <Suspense
         fallback={

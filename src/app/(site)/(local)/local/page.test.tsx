@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { beforeEach, expect, it, vi } from "vitest";
-import { DATASETS, PUBLIC_DATASETS } from "@/lib/datasets";
+import { DATASETS } from "@/lib/datasets";
 import { NoValidReleaseError } from "@/lib/pheweb/paths";
 
 const mocks = vi.hoisted(() => ({
@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => ({
   hasLocalRelease: vi.fn(() => true),
 }));
 vi.mock("next/navigation", () => ({
+  usePathname: () => "/local",
   useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
 }));
 vi.mock("@/lib/pheweb/queries", () => ({ getCatalogCounts: mocks.getCatalogCounts }));
@@ -18,39 +19,17 @@ vi.mock("@/lib/pheweb/paths", async (importOriginal) => ({
   hasLocalRelease: mocks.hasLocalRelease,
 }));
 vi.mock("@/components/SearchBar", () => ({ default: () => <div data-testid="search-bar" /> }));
-import HomePage, { generateMetadata } from "./page";
+import LocalHomePage from "./page";
 
 beforeEach(() => {
   mocks.hasLocalRelease.mockReset().mockReturnValue(true);
-});
-
-it("defaults / to the All datasets search and public biobank directory when no local release is mounted", async () => {
-  mocks.hasLocalRelease.mockReturnValue(false);
-
-  const metadata = await generateMetadata({});
-  expect(metadata.title).toBe("Search all datasets · PheMesh");
-
-  const { container } = render(await HomePage({}));
-  expect(screen.getByRole("heading", { level: 1, name: "Search all datasets" })).toBeInTheDocument();
-  expect(screen.getByText(new RegExp(`all ${PUBLIC_DATASETS.length} datasets`))).toBeInTheDocument();
-  expect(screen.queryByText(/No local association dataset/)).not.toBeInTheDocument();
-  expect(container.querySelector("#dataset-local")).toBeNull();
-  const uniqueDatasetHrefs = new Set(
-    screen
-      .getAllByRole("link")
-      .map((link) => link.getAttribute("href"))
-      .filter((href): href is string => Boolean(href?.startsWith("/datasets/"))),
-  );
-  expect(uniqueDatasetHrefs.size).toBe(PUBLIC_DATASETS.length);
-  expect(mocks.getCatalogCounts).not.toHaveBeenCalled();
-  expect(mocks.loadDatasetReleaseNotes).not.toHaveBeenCalled();
 });
 
 it("shows the unmounted notice alongside the public biobank directory if a mounted local release becomes unreadable", async () => {
   mocks.getCatalogCounts.mockImplementationOnce(() => {
     throw new NoValidReleaseError("No valid PheWeb release");
   });
-  render(await HomePage({}));
+  render(await LocalHomePage({}));
   expect(screen.getByRole("heading", { level: 1, name: "PheMesh" })).toBeInTheDocument();
   expect(screen.getByText(/No local association dataset is currently available/)).toBeInTheDocument();
   const publicDatasets = DATASETS.filter((dataset) => dataset.source === "public");
@@ -62,7 +41,7 @@ it("omits the divider when release notes are empty, and renders it when releases
   mocks.getCatalogCounts.mockReturnValue({ traits: 10, ancestries: 4, series: 40 });
   mocks.loadDatasetReleaseNotes.mockResolvedValueOnce({ releases: [], notices: [] });
 
-  const { container, unmount } = render(await HomePage({}));
+  const { container, unmount } = render(await LocalHomePage({}));
   expect(container.querySelector(".h-px")).toBeNull();
   expect(screen.queryByText("Release notes")).not.toBeInTheDocument();
   unmount();
@@ -71,7 +50,7 @@ it("omits the divider when release notes are empty, and renders it when releases
     releases: [{ version: "1.0", date: "2026-01-15", notes: [[{ type: "text", text: "Initial release." }]] }],
     notices: [],
   });
-  const second = render(await HomePage({}));
+  const second = render(await LocalHomePage({}));
   expect(second.container.querySelector(".h-px")).not.toBeNull();
   expect(screen.getByRole("heading", { name: "Release notes" })).toBeInTheDocument();
 });
@@ -80,7 +59,7 @@ it("renders the hero, quick-access symmetry, and dataset directory when a local 
   mocks.getCatalogCounts.mockReturnValue({ traits: 120, ancestries: 4, series: 480 });
   mocks.loadDatasetReleaseNotes.mockResolvedValueOnce({ releases: [], notices: [] });
 
-  render(await HomePage({}));
+  render(await LocalHomePage({}));
 
   expect(screen.getByRole("heading", { level: 1, name: /Explore Local dataset association results/ })).toBeInTheDocument();
   expect(screen.getByText(/configured local PheWeb release/)).toBeInTheDocument();

@@ -24,6 +24,7 @@ describe("proxy dataset routing and canonicalization", () => {
 
   it.each([
     "/",
+    "/local",
     "/phenotypes",
     "/gene/foo.json",
     "/pheno/250.11",

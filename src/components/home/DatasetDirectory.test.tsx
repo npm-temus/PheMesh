@@ -23,7 +23,7 @@ describe("DatasetDirectory", () => {
       "href",
       "/datasets/finngen-r13",
     );
-    expect(within(region).getByRole("link", { name: /Local dataset/ })).toHaveAttribute("href", "/");
+    expect(within(region).getByRole("link", { name: /Local dataset/ })).toHaveAttribute("href", "/local");
     expect(within(region).getByRole("link", { name: /Search across all 20 datasets/ })).toHaveAttribute(
       "href",
       "/search",
@@ -97,7 +97,7 @@ describe("DatasetDirectory", () => {
     );
 
     const localLink = screen.getByRole("link", { name: /Mounted Cohort Alpha/ });
-    expect(localLink).toHaveAttribute("href", "/");
+    expect(localLink).toHaveAttribute("href", "/local");
     expect(within(localLink).getByText("Build N/A")).toBeInTheDocument();
     expect(within(localLink).getByText("Local")).toBeInTheDocument();
     expect(within(localLink).queryByText(/participants/)).not.toBeInTheDocument();

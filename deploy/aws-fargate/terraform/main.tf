@@ -10,6 +10,7 @@ locals {
 resource "aws_ecr_repository" "phemesh" {
   name                 = var.name_prefix
   image_tag_mutability = "MUTABLE"
+  force_delete         = var.allow_force_destroy
 
   image_scanning_configuration {
     scan_on_push = true
@@ -34,7 +35,8 @@ resource "aws_ecr_lifecycle_policy" "phemesh" {
 
 # ── Canonical Release Backup Bucket (S3) ─────────────────────────────────────
 resource "aws_s3_bucket" "releases" {
-  bucket = local.bucket_name
+  bucket        = local.bucket_name
+  force_destroy = var.allow_force_destroy
 }
 
 resource "aws_s3_bucket_public_access_block" "releases" {
@@ -94,7 +96,7 @@ resource "aws_security_group" "alb" {
 
 resource "aws_security_group" "ecs_tasks" {
   name        = "${var.name_prefix}-ecs-tasks-sg"
-  description = "Allow ALB -> PheMesh port 3000 and outbound access (public biobanks, EFS, S3, ECR)"
+  description = "Allow ALB to PheMesh port 3000 and outbound access (public biobanks, EFS, S3, ECR)"
   vpc_id      = var.vpc_id
 
   ingress {
@@ -237,7 +239,7 @@ resource "aws_lb_target_group" "phemesh" {
 }
 
 resource "aws_lb_listener" "http_direct" {
-  count             = var.acm_certificate_arn == "" ? 1 : 0
+  count             = var.acm_certificate_arn == "" && !var.enable_cloudfront_https ? 1 : 0
   load_balancer_arn = aws_lb.phemesh.arn
   port              = 80
   protocol          = "HTTP"
@@ -245,6 +247,106 @@ resource "aws_lb_listener" "http_direct" {
   default_action {
     type             = "forward"
     target_group_arn = aws_lb_target_group.phemesh.arn
+  }
+}
+
+resource "random_password" "cloudfront_origin_verify" {
+  count   = var.acm_certificate_arn == "" && var.enable_cloudfront_https ? 1 : 0
+  length  = 32
+  special = false
+}
+
+resource "aws_lb_listener" "http_cloudfront_origin" {
+  count             = var.acm_certificate_arn == "" && var.enable_cloudfront_https ? 1 : 0
+  load_balancer_arn = aws_lb.phemesh.arn
+  port              = 80
+  protocol          = "HTTP"
+
+  default_action {
+    type = "fixed-response"
+    fixed_response {
+      content_type = "text/plain"
+      message_body = "Direct HTTP access is disabled. Use the HTTPS CloudFront URL."
+      status_code  = "403"
+    }
+  }
+}
+
+resource "aws_lb_listener_rule" "cloudfront_origin_verify" {
+  count        = var.acm_certificate_arn == "" && var.enable_cloudfront_https ? 1 : 0
+  listener_arn = aws_lb_listener.http_cloudfront_origin[0].arn
+  priority     = 10
+
+  action {
+    type             = "forward"
+    target_group_arn = aws_lb_target_group.phemesh.arn
+  }
+
+  condition {
+    http_header {
+      http_header_name = "X-Origin-Verify"
+      values           = [random_password.cloudfront_origin_verify[0].result]
+    }
+  }
+}
+
+# ── Optional CloudFront HTTPS Frontend (no custom domain / ACM required) ─────
+resource "aws_cloudfront_distribution" "phemesh" {
+  count           = var.acm_certificate_arn == "" && var.enable_cloudfront_https ? 1 : 0
+  enabled         = true
+  is_ipv6_enabled = true
+  http_version    = "http2and3"
+  price_class     = "PriceClass_200"
+  comment         = "${var.name_prefix} HTTPS frontend"
+
+  origin {
+    domain_name = aws_lb.phemesh.dns_name
+    origin_id   = "${var.name_prefix}-alb"
+
+    custom_header {
+      name  = "X-Origin-Verify"
+      value = random_password.cloudfront_origin_verify[0].result
+    }
+
+    custom_origin_config {
+      http_port                = 80
+      https_port               = 443
+      origin_protocol_policy   = "http-only"
+      origin_ssl_protocols     = ["TLSv1.2"]
+      origin_read_timeout      = 60
+      origin_keepalive_timeout = 60
+    }
+  }
+
+  default_cache_behavior {
+    target_origin_id         = "${var.name_prefix}-alb"
+    viewer_protocol_policy   = "redirect-to-https"
+    allowed_methods          = ["GET", "HEAD", "OPTIONS", "PUT", "POST", "PATCH", "DELETE"]
+    cached_methods           = ["GET", "HEAD"]
+    compress                 = true
+    cache_policy_id          = "4135ea2d-6df8-44a3-9df3-4b5a84be39ad" # CachingDisabled
+    origin_request_policy_id = "216adef6-5c7f-47e4-b989-5492eafa07d3" # AllViewer
+  }
+
+  ordered_cache_behavior {
+    path_pattern             = "/_next/static/*"
+    target_origin_id         = "${var.name_prefix}-alb"
+    viewer_protocol_policy   = "redirect-to-https"
+    allowed_methods          = ["GET", "HEAD", "OPTIONS"]
+    cached_methods           = ["GET", "HEAD"]
+    compress                 = true
+    cache_policy_id          = "658327ea-f89d-4fab-a63d-7e88639e58f6" # CachingOptimized
+    origin_request_policy_id = "b689b0a8-53d0-40ab-baf2-68738e2966ac" # AllViewerExceptHostHeader
+  }
+
+  restrictions {
+    geo_restriction {
+      restriction_type = "none"
+    }
+  }
+
+  viewer_certificate {
+    cloudfront_default_certificate = true
   }
 }
 
@@ -294,9 +396,37 @@ resource "aws_iam_role" "ecs_execution" {
   assume_role_policy = data.aws_iam_policy_document.ecs_assume.json
 }
 
-resource "aws_iam_role_policy_attachment" "ecs_execution" {
-  role       = aws_iam_role.ecs_execution.name
-  policy_arn = "arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy"
+# Inline least-privilege execution policy (avoids iam:AttachRolePolicy, which
+# PowerUser SSO roles commonly deny, while scoping ECR & Logs to PheMesh).
+resource "aws_iam_role_policy" "ecs_execution" {
+  name = "${var.name_prefix}-ecs-execution-policy"
+  role = aws_iam_role.ecs_execution.id
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect = "Allow"
+        Action = [
+          "ecr:GetAuthorizationToken",
+          "ecr:BatchCheckLayerAvailability",
+          "ecr:GetDownloadUrlForLayer",
+          "ecr:BatchGetImage",
+        ]
+        Resource = "*"
+      },
+      {
+        Effect = "Allow"
+        Action = [
+          "logs:CreateLogStream",
+          "logs:PutLogEvents",
+        ]
+        Resource = [
+          "${aws_cloudwatch_log_group.web.arn}:*",
+          "${aws_cloudwatch_log_group.sync.arn}:*",
+        ]
+      }
+    ]
+  })
 }
 
 resource "aws_iam_role" "ecs_web_task" {
@@ -446,6 +576,8 @@ resource "aws_ecs_task_definition" "web" {
         { name = "PHEWEB_DATA_DIR", value = "/data" },
         { name = "PHEWEB_SCAN_CACHE_DIR", value = "/cache/pheweb-scans" },
         { name = "PHEWEB_SCAN_CACHE_MAX_ENTRIES", value = tostring(var.scan_cache_max_entries) },
+        { name = "PHEWEB_SCAN_CACHE_TTL_DAYS", value = tostring(var.scan_cache_ttl_days) },
+        { name = "PHEWEB_SCAN_CACHE_WAIT_LOCK_MS", value = "15000" },
         { name = "EXPORTS_ENABLED", value = "true" },
         { name = "REGION_ANNOTATIONS_ENABLED", value = "true" },
         { name = "VARIANT_LOOKUPS_ENABLED", value = "true" }
@@ -524,7 +656,7 @@ resource "aws_ecs_task_definition" "sync" {
         { name = "RELEASE_ID", value = var.release_id }
       ]
       command = [
-        "set -eu; TARGET=\"/releases/$${RELEASE_ID}\"; mkdir -p \"$TARGET\"; echo \"[sync] Syncing s3://${aws_s3_bucket.releases.bucket}/releases/$${RELEASE_ID}/data -> $TARGET\"; aws s3 sync \"s3://${aws_s3_bucket.releases.bucket}/releases/$${RELEASE_ID}/data\" \"$TARGET\" --delete --exclude \"release-manifest.json\"; if aws s3 ls \"s3://${aws_s3_bucket.releases.bucket}/releases/$${RELEASE_ID}/pheweb-scans/\" >/dev/null 2>&1; then mkdir -p /cache/pheweb-scans; echo \"[sync] Syncing warm plot cache -> /cache/pheweb-scans\"; aws s3 sync \"s3://${aws_s3_bucket.releases.bucket}/releases/$${RELEASE_ID}/pheweb-scans\" /cache/pheweb-scans; fi; echo \"[sync] S3 -> EFS sync complete.\""
+        "set -eu; TARGET=\"/releases/$${RELEASE_ID}\"; mkdir -p \"$TARGET\"; echo \"[sync] Syncing s3://${aws_s3_bucket.releases.bucket}/releases/$${RELEASE_ID}/data -> $TARGET\"; aws s3 sync \"s3://${aws_s3_bucket.releases.bucket}/releases/$${RELEASE_ID}/data\" \"$TARGET\" --delete --exclude \"release-manifest.json\" --exclude \".DS_Store\" --exclude \"*/.DS_Store\"; if aws s3 ls \"s3://${aws_s3_bucket.releases.bucket}/releases/$${RELEASE_ID}/pheweb-scans/\" >/dev/null 2>&1; then mkdir -p /cache/pheweb-scans; echo \"[sync] Syncing warm plot cache -> /cache/pheweb-scans\"; aws s3 sync \"s3://${aws_s3_bucket.releases.bucket}/releases/$${RELEASE_ID}/pheweb-scans\" /cache/pheweb-scans; fi; echo \"[sync] S3 -> EFS sync complete.\""
       ]
       mountPoints = [
         { sourceVolume = "phemesh-releases-root", containerPath = "/releases", readOnly = false },
@@ -587,5 +719,11 @@ resource "aws_ecs_service" "web" {
     container_port   = 3000
   }
 
-  depends_on = [aws_efs_mount_target.data]
+  depends_on = [
+    aws_efs_mount_target.data,
+    aws_lb_listener.http_direct,
+    aws_lb_listener_rule.cloudfront_origin_verify,
+    aws_lb_listener.https,
+    aws_iam_role_policy.ecs_execution,
+  ]
 }

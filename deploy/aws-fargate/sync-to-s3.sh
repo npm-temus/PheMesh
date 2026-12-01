@@ -52,14 +52,16 @@ aws s3 sync "${DATA_DIR}" "s3://${BUCKET}/${PREFIX}/data/" \
   --exclude ".ingest-work/*" \
   --exclude "release-manifest.json" \
   --exclude ".DS_Store" \
-  "${EXTRA_FLAGS[@]}"
+  --exclude "*/.DS_Store" \
+  ${EXTRA_FLAGS[@]+"${EXTRA_FLAGS[@]}"}
 
 if [[ -d "${CACHE_DIR}" ]]; then
   echo "==> Uploading warm plot cache ${CACHE_DIR} -> s3://${BUCKET}/${PREFIX}/pheweb-scans/"
   aws s3 sync "${CACHE_DIR}" "s3://${BUCKET}/${PREFIX}/pheweb-scans/" \
     --exclude ".DS_Store" \
+    --exclude "*/.DS_Store" \
     --exclude "*.lock" \
-    "${EXTRA_FLAGS[@]}"
+    ${EXTRA_FLAGS[@]+"${EXTRA_FLAGS[@]}"}
 else
   echo "==> Skipping warm plot cache (${CACHE_DIR} not found)."
 fi

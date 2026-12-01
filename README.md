@@ -122,7 +122,7 @@ Open [http://localhost:3000](http://localhost:3000) and check these routes:
 
 | URL | What you should see |
 | --- | --- |
-| `/` | Defaults to **All datasets** in zero-data mode: cross-study search and the filterable 19-source public GWAS directory (filter by ancestry, build, or keyword). |
+| `/` | Defaults to **All datasets**: cross-study search and the filterable GWAS directory across all 19 public biobanks (plus the mounted local release at `/local`, when configured). |
 | `/search?q=TCF7L2` | Streaming search results across all 19 public GWAS releases, grouped by study and genome build (`GRCh38` vs `GRCh37`). |
 | `/variants/compare?q=rs7903146` | Allele-aligned cross-biobank forest plot split by regression scale, Zero-Overlap MIS heterogeneity card, interactive `100 / 250 / 500 kb` `coloc.abf` workbench (5-hypothesis posterior strip, mirrored `−log₁₀(p)` / `PIP` plot with gene track, synchronized LocusCompare `Signed Z` scatter, Wallace sweep, and audit trail), and two-panel publication SVG / TSV / JSON exports. |
 | `/datasets/ukb-topmed/pheno/250.2` | Type 2 diabetes Manhattan plot, on-demand QQ plot (`?plot=qq`), candidate-loci table, regional LD view, and exports. |

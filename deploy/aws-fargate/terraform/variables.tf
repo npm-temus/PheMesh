@@ -79,6 +79,12 @@ variable "scan_cache_max_entries" {
   default     = 400
 }
 
+variable "scan_cache_ttl_days" {
+  description = "PHEWEB_SCAN_CACHE_TTL_DAYS inactivity TTL for EFS scan snapshots (365 keeps immutable releases warm year-round; 0 disables expiry)."
+  type        = number
+  default     = 365
+}
+
 variable "acm_certificate_arn" {
   description = "Optional ACM certificate ARN for HTTPS (443) on the ALB. Leave empty to serve HTTP (80) during initial bring-up."
   type        = string
@@ -89,4 +95,16 @@ variable "data_bucket_name" {
   description = "Optional globally unique S3 bucket name for canonical release backups. Defaults to <name_prefix>-releases-<account_id>."
   type        = string
   default     = ""
+}
+
+variable "enable_cloudfront_https" {
+  description = "Place an Amazon CloudFront HTTPS distribution in front of the ALB (gives a trusted https://<id>.cloudfront.net URL without needing Route53/ACM). Ignored when acm_certificate_arn is set."
+  type        = bool
+  default     = false
+}
+
+variable "allow_force_destroy" {
+  description = "Allow terraform destroy to delete non-empty S3 bucket and ECR repository (useful for temporary/testing environments; keep false in production)."
+  type        = bool
+  default     = false
 }

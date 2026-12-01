@@ -98,7 +98,7 @@ describe("the not-found page", () => {
     navigation.params = { trait: "x" };
     render(<PhenotypeNotFound />);
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Phenotype not found");
-    expect(screen.getByRole("link", { name: "Home" })).toHaveAttribute("href", "/");
+    expect(screen.getByRole("link", { name: "Home" })).toHaveAttribute("href", "/local");
     expect(screen.getByRole("link", { name: "Browse phenotypes" })).toHaveAttribute("href", "/phenotypes");
   });
 });

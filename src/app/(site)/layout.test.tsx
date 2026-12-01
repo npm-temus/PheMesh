@@ -8,15 +8,15 @@ import { getAncestryInfos } from "@/lib/pheweb/queries";
 import { useLocalDataset } from "@/components/DatasetProvider";
 import * as localMetadata from "@/lib/pheweb/local-dataset";
 import * as phewebPaths from "@/lib/pheweb/paths";
-import { LOCAL_DATASET, PUBLIC_DATASETS } from "@/lib/datasets";
+import { DATASETS, LOCAL_DATASET, PUBLIC_DATASETS } from "@/lib/datasets";
 
 const connection = vi.hoisted(() => vi.fn(async () => {}));
-const release = vi.hoisted(() => ({ ancestries: [] as readonly AncestryInfo[] }));
+const release = vi.hoisted(() => ({ ancestries: [] as readonly AncestryInfo[], pathname: "/" }));
 vi.mock("next/server", () => ({ connection }));
 vi.mock("@/components/SiteNav", () => ({ SiteNav: () => null }));
 vi.mock("next/navigation", async (importOriginal) => ({
   ...await importOriginal<typeof import("next/navigation")>(),
-  usePathname: () => "/",
+  usePathname: () => release.pathname,
   useRouter: () => ({ push: vi.fn() }),
 }));
 // The layout reads the release's strata for its provider; most of these tests are about the chrome, not a data tree.
@@ -39,6 +39,7 @@ afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
   release.ancestries = [];
+  release.pathname = "/";
 });
 
 /** A client component that names an ancestry the way the rest of the site does, standing in for any of them. */
@@ -57,7 +58,7 @@ describe("(site) layout and the release's ancestries", () => {
     expect(getAncestryInfos).not.toHaveBeenCalled();
   });
 
-  it("hands mounted local dataset metadata to client components", async () => {
+  it("hands mounted local dataset metadata to client components, defaults / to All datasets, and shows Local chrome on /local", async () => {
     vi.spyOn(phewebPaths, "hasLocalRelease").mockReturnValue(true);
     vi.spyOn(localMetadata, "getLocalDataset").mockReturnValue({
       ...LOCAL_DATASET,
@@ -66,10 +67,22 @@ describe("(site) layout and the release's ancestries", () => {
       methods: [{ title: "Study methods", text: "Documented protocol" }],
       releaseNotesFile: "notes.md",
     });
-    render(await SiteLayout({ children: <LocalMetadata /> }));
+    const first = render(await SiteLayout({ children: <LocalMetadata /> }));
     const metadata = screen.getByTestId("local-metadata").textContent;
     expect(metadata).toContain("Configured local release");
     expect(metadata).toContain("50,000");
+    expect(screen.getByRole("combobox", { name: "Dataset" })).toHaveValue("all-datasets");
+    expect(
+      screen.getByRole("option", { name: `All datasets (${DATASETS.length} biobanks)` }),
+    ).toBeInTheDocument();
+    expect(screen.getAllByText("All datasets")).toHaveLength(2);
+    expect(screen.getByRole("option", { name: "Configured local release" })).toHaveValue("local");
+    expect(getAncestryInfos).not.toHaveBeenCalled();
+    first.unmount();
+
+    release.pathname = "/local";
+    render(await SiteLayout({ children: <LocalMetadata /> }));
+    expect(screen.getByRole("combobox", { name: "Dataset" })).toHaveValue("local");
     expect(screen.getByText("Local dataset")).toBeInTheDocument();
     expect(screen.getByRole("option", { name: "Configured local release" })).toHaveValue("local");
     expect(getAncestryInfos).not.toHaveBeenCalled();

@@ -3,7 +3,10 @@ import {
   DATASETS,
   DATASET_ANCESTRY_GROUPS,
   LOCAL_DATASET,
+  LOCAL_DATASET_HOME_PATH,
   datasetApiLabel,
+  datasetHref,
+  datasetSwitchHref,
   getDataset,
   isAllDatasetsChromePath,
   scopeDatasetHref,
@@ -178,19 +181,27 @@ describe("dataset registry metadata", () => {
     expect(LOCAL_DATASET.methodsSummary).toBeUndefined();
   });
 
-  it("treats / as an all-datasets chrome path only when no local release is mounted", () => {
-    expect(isAllDatasetsChromePath("/search", true)).toBe(true);
-    expect(isAllDatasetsChromePath("/search", false)).toBe(true);
-    expect(isAllDatasetsChromePath("/variants/compare", true)).toBe(true);
-    expect(isAllDatasetsChromePath("/variants/compare", false)).toBe(true);
-    expect(isAllDatasetsChromePath("/about/all", true)).toBe(true);
-    expect(isAllDatasetsChromePath("/about/all", false)).toBe(true);
-    expect(isAllDatasetsChromePath("/", false)).toBe(true);
-    expect(isAllDatasetsChromePath("/", true)).toBe(false);
-    expect(isAllDatasetsChromePath("/")).toBe(false);
-    expect(isAllDatasetsChromePath("/about", false)).toBe(false);
-    expect(isAllDatasetsChromePath("/phenotypes", false)).toBe(false);
-    expect(isAllDatasetsChromePath("/datasets/ukb-topmed", false)).toBe(false);
+  it("always treats / as an all-datasets chrome path and routes the local study home to /local", () => {
+    expect(LOCAL_DATASET_HOME_PATH).toBe("/local");
+    expect(isAllDatasetsChromePath("/")).toBe(true);
+    expect(isAllDatasetsChromePath("/search")).toBe(true);
+    expect(isAllDatasetsChromePath("/variants/compare")).toBe(true);
+    expect(isAllDatasetsChromePath("/about/all")).toBe(true);
+    expect(isAllDatasetsChromePath("/local")).toBe(false);
+    expect(isAllDatasetsChromePath("/about")).toBe(false);
+    expect(isAllDatasetsChromePath("/phenotypes")).toBe(false);
+    expect(isAllDatasetsChromePath("/datasets/ukb-topmed")).toBe(false);
+
+    expect(datasetHref(LOCAL_DATASET)).toBe("/local");
+    expect(datasetSwitchHref(LOCAL_DATASET)).toBe("/local");
+    expect(datasetHref(LOCAL_DATASET, "phenotypes")).toBe("/phenotypes");
+    expect(datasetHref(LOCAL_DATASET, "about")).toBe("/about");
+    expect(scopeDatasetHref(LOCAL_DATASET, "/")).toBe("/local");
+    expect(scopeDatasetHref(LOCAL_DATASET, "/?tab=summary")).toBe("/local?tab=summary");
+    expect(scopeDatasetHref(LOCAL_DATASET, "/#notes")).toBe("/local#notes");
+    expect(scopeDatasetHref(LOCAL_DATASET, "/local")).toBe("/local");
+    expect(scopeDatasetHref(LOCAL_DATASET, "/phenotypes")).toBe("/phenotypes");
+    expect(scopeDatasetHref(getDataset("ukb-topmed")!, "/local")).toBe("/local");
     expect(scopeDatasetHref(getDataset("ukb-topmed")!, "/about/all")).toBe("/about/all");
   });
 });

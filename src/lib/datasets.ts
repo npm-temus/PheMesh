@@ -665,6 +665,9 @@ export function datasetApiLabel(dataset: Pick<Dataset, "source" | "publicApi">):
  */
 export const ALL_DATASETS_PATH = "/search";
 
+/** Home page for the optional mounted local release (`/` always lands on All datasets). */
+export const LOCAL_DATASET_HOME_PATH = "/local";
+
 /** Platform overview and attribution page when "All datasets" is selected. */
 export const ALL_DATASETS_ABOUT_PATH = "/about/all";
 
@@ -684,12 +687,12 @@ export function isGlobalVariantComparePath(pathname: string): boolean {
 }
 
 /** Pages that span all datasets rather than belonging to one selected study. */
-export function isAllDatasetsChromePath(pathname: string, localAvailable = true): boolean {
+export function isAllDatasetsChromePath(pathname: string): boolean {
   return (
+    pathname === "/" ||
     isAllDatasetsPath(pathname) ||
     pathname === GLOBAL_VARIANT_COMPARE_PATH ||
-    pathname === ALL_DATASETS_ABOUT_PATH ||
-    (!localAvailable && pathname === "/")
+    pathname === ALL_DATASETS_ABOUT_PATH
   );
 }
 
@@ -741,12 +744,8 @@ export function datasetForRequestPath(pathname: string): Dataset | undefined {
 /** Each segment is a decoded identity, not a path or an upstream URL. */
 export function datasetHref(dataset: Pick<Dataset, "source" | "id">, ...segments: string[]): string {
   const base = dataset.source === "local" ? "" : `/datasets/${dataset.id}`;
-  return (
-    `${base}/${segments.map(encodeURIComponent).join("/")}`.replace(
-      /\/$/,
-      "",
-    ) || "/"
-  );
+  const path = `${base}/${segments.map(encodeURIComponent).join("/")}`.replace(/\/+$/, "");
+  return path || (dataset.source === "local" ? LOCAL_DATASET_HOME_PATH : "/");
 }
 
 /** A coordinate or trait code must never carry over to a different study. */
@@ -757,10 +756,10 @@ export function datasetSwitchHref(dataset: Dataset): string {
 /** Keep navigation and API requests in the current study; health and the dataset catalog are global. */
 export function scopeDatasetHref(dataset: Pick<Dataset, "source" | "id">, href: string): string {
   if (
-    dataset.source === "local" ||
     !href.startsWith("/") ||
     href.startsWith("//") ||
     /^\/datasets(?:[/?#]|$)/.test(href) ||
+    /^\/local(?:[?#]|$)/.test(href) ||
     /^\/search(?:[?#]|$)/.test(href) ||
     /^\/variants\/compare(?:[?#]|$)/.test(href) ||
     /^\/about\/all(?:[?#]|$)/.test(href) ||
@@ -768,6 +767,13 @@ export function scopeDatasetHref(dataset: Pick<Dataset, "source" | "id">, href: 
     /^\/api\/variants\/(?:compare|coloc)(?:[?#]|$)/.test(href)
   )
     return href;
+  if (dataset.source === "local") {
+    if (href === "/") return LOCAL_DATASET_HOME_PATH;
+    if (href.startsWith("/?") || href.startsWith("/#")) {
+      return `${LOCAL_DATASET_HOME_PATH}${href.slice(1)}`;
+    }
+    return href;
+  }
   if (href.startsWith("/api/"))
     return `/api/datasets/${dataset.id}/${href.slice(5)}`;
   const suffix =

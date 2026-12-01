@@ -402,9 +402,9 @@ async function verifyHealthAndSecurityHeaders(server, scenario) {
 }
 
 export async function verifyLocal(server) {
-  for (const route of ["/", "/phenotypes", "/top-hits", `/pheno/${TRAIT}`, `/variant/${encodeURIComponent(VARIANT)}`, "/gene/SMOKE1", `/region/${TRAIT}/${encodeURIComponent(REGION)}`]) {
+  for (const route of ["/local", "/phenotypes", "/top-hits", `/pheno/${TRAIT}`, `/variant/${encodeURIComponent(VARIANT)}`, "/gene/SMOKE1", `/region/${TRAIT}/${encodeURIComponent(REGION)}`]) {
     const result = await request(server, route);
-    readyPage(result, [route === "/" ? "Explore Synthetic smoke cohort" : route.includes("variant") ? "1:400" : LABEL], route);
+    readyPage(result, [route === "/local" ? "Explore Synthetic smoke cohort" : route.includes("variant") ? "1:400" : LABEL], route);
     if (route.startsWith("/pheno/")) assert.match(result.markup, /id="plot-heading"/, "ready local Manhattan plot");
     if (route.startsWith("/variant/")) assert.match(result.markup, /aria-label="Association results"/, "ready local association results");
     if (route.startsWith("/region/")) assert.match(result.markup, /data-regional-plot/, "ready local regional renderer");
@@ -503,9 +503,20 @@ export async function verifyProduction() {
           assert.match(home.markup, /<option[^>]*value="all-datasets"[^>]*selected/, "unmounted root selects All datasets by default");
         } else {
           const home = await request(server, "/");
-          readyPage(home, ["All datasets (20 biobanks)"], "mounted local overview selector");
+          readyPage(
+            home,
+            ["PheMesh", "Search all datasets", "all 20 datasets", "Synthetic smoke cohort", "All datasets (20 biobanks)"],
+            "mounted all-datasets overview",
+          );
+          assert(home.markup.includes('id="dataset-local"'), "mounted root directory includes local dataset");
+          assert(home.markup.includes('href="/local"'), "mounted root directory links local dataset to /local");
           assert(home.markup.includes('label="Local release"'), "mounted selector includes Local release optgroup");
           assert(home.markup.includes('value="local"'), "mounted selector includes local dataset option");
+          assert.match(home.markup, /<option[^>]*value="all-datasets"[^>]*selected/, "mounted root selects All datasets by default");
+
+          const localHome = await request(server, "/local");
+          readyPage(localHome, ["Explore Synthetic smoke cohort", "Local dataset", "All datasets (20 biobanks)"], "mounted local overview");
+          assert.match(localHome.markup, /<option[^>]*value="local"[^>]*selected/, "mounted /local selects local dataset");
         }
         await verifyPublic(server, mgiBiovuFailure);
         await verifyPheweb2(server);

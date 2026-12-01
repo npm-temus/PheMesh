@@ -6,7 +6,10 @@ import VariantNotFound from "./variant/[id]/not-found";
 
 const navigation = vi.hoisted(() => ({ pathname: "/datasets/ukb-saige/variant/1%3A100%3AA%3AG" }));
 vi.mock("next/navigation", () => ({ usePathname: () => navigation.pathname }));
-vi.mock("@/components/DatasetProvider", () => ({ useDataset: () => getDataset("ukb-saige")! }));
+vi.mock("@/components/DatasetProvider", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/components/DatasetProvider")>()),
+  useDataset: () => getDataset("ukb-saige")!,
+}));
 
 describe("dataset not-found boundary", () => {
   it("names the selected dataset for a missing variant and retains scoped navigation", () => {

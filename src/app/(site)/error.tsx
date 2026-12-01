@@ -1,8 +1,9 @@
 "use client";
 
-import { useDataset } from "@/components/DatasetProvider";
+import { usePathname } from "next/navigation";
+import { useDataset, useLocalDatasetAvailable } from "@/components/DatasetProvider";
 import { ErrorCard } from "@/components/ErrorCard";
-import { scopeDatasetHref } from "@/lib/datasets";
+import { isAllDatasetsChromePath, scopeDatasetHref } from "@/lib/datasets";
 
 /**
  * Next 16.3 hands an error boundary BOTH `reset` and `retry`
@@ -29,8 +30,13 @@ export default function SiteError({
   error: unknown;
   retry: () => void;
 }) {
+  const pathname = usePathname() ?? "";
   const dataset = useDataset();
-  const homeHref = scopeDatasetHref(dataset, "/");
+  const localAvailable = useLocalDatasetAvailable();
+  const homeHref =
+    isAllDatasetsChromePath(pathname) || (dataset.source === "local" && !localAvailable)
+      ? "/"
+      : scopeDatasetHref(dataset, "/");
 
   return <ErrorCard error={error} retry={retry} homeHref={homeHref} />;
 }

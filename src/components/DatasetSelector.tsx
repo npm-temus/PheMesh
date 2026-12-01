@@ -68,9 +68,9 @@ function buildSelectorGroups(
   return groups;
 }
 
-/** True on multi-dataset pages (`/search`, `/variants/compare`, `/about/all`, or `/` when no local release is mounted), where the chrome must not claim a single study. */
+/** True on multi-dataset pages (`/`, `/search`, `/variants/compare`, `/about/all`), where the chrome must not claim a single study. */
 function useAllDatasets(): boolean {
-  return isAllDatasetsChromePath(usePathname() ?? "", useLocalDatasetAvailable());
+  return isAllDatasetsChromePath(usePathname() ?? "");
 }
 
 export function DatasetSelector({ recovery = false }: { recovery?: boolean }) {
@@ -228,10 +228,9 @@ export function DatasetBrand() {
   const localAvailable = useLocalDatasetAvailable();
   const everywhere = useAllDatasets();
   const hideLocalBadge = !everywhere && dataset.source === "local" && !localAvailable;
-  const everywhereHref = localAvailable ? ALL_DATASETS_PATH : "/";
   return (
     <Link
-      href={everywhere ? everywhereHref : datasetSwitchHref(dataset)}
+      href={everywhere || hideLocalBadge ? "/" : datasetSwitchHref(dataset)}
       aria-label={everywhere ? "Search all datasets" : hideLocalBadge ? "PheMesh home" : `${dataset.name} home`}
       className={`group inline-flex min-w-0 max-w-[70%] items-center gap-2.5 rounded-[6px] py-0.5 leading-none md:max-w-none ${focusRing}`}
     >
