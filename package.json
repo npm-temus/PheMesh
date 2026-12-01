@@ -1,0 +1,90 @@
+{
+  "name": "phemesh",
+  "version": "1.0.0",
+  "description": "Live, statistically governed federated GWAS/PheWAS analysis engine across 19 public biobank sources (15 REST portals + 4 Cloud Tabix sources across AWS S3 Pan-UKBB and NHGRI-EBI GWAS Catalog Singapore HELIOS) and optional local PheWeb releases (cross-build coloc.abf, 5-state transferability, zero-overlap MIS heterogeneity).",
+  "private": true,
+  "license": "MIT",
+  "author": "Nathan Guo <kl.nathan.guo@gmail.com>",
+  "homepage": "https://github.com/npm-temus/PheMesh#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/npm-temus/PheMesh.git"
+  },
+  "bugs": {
+    "url": "https://github.com/npm-temus/PheMesh/issues"
+  },
+  "keywords": [
+    "gwas",
+    "phewas",
+    "pheweb",
+    "colocalization",
+    "coloc",
+    "fine-mapping",
+    "biobank",
+    "genomics",
+    "bioinformatics"
+  ],
+  "engines": {
+    "node": ">=22.13.0 <23"
+  },
+  "scripts": {
+    "dev": "next dev --webpack",
+    "build": "next build",
+    "start": "next start",
+    "docs": "uv run --frozen --group docs mkdocs serve",
+    "docker:build:amd64": "docker buildx build --platform linux/amd64 -t phemesh:local --load .",
+    "docker:build:arm64": "docker buildx build --platform linux/arm64 -t phemesh:local --load .",
+    "test": "npm run test:unit",
+    "test:unit": "vitest run --project ui --project node",
+    "test:data": "vitest run --project data",
+    "test:unit:watch": "vitest --project ui --project node",
+    "test:inventory": "node scripts/verify-test-discovery.mjs",
+    "test:smoke": "node scripts/verify-production.mjs",
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "verify:pages": "node scripts/verify-pages.mjs",
+    "prepare:plots": "node scripts/prepare-plots.mjs",
+    "ingest:gwas-ssf": "node scripts/ingest-gwas-ssf.mjs",
+    "ingest:helios": "node scripts/ingest-gwas-ssf.mjs --profile tools/phemesh-ingest/profiles/helios-sg10k.json",
+    "verify:local-release": "node scripts/verify-local-release.mjs",
+    "verify:r-coloc-parity": "node scripts/verify-r-coloc-parity.mjs",
+    "prepare:susie": "node scripts/prepare-susie-references.mjs",
+    "benchmark:pheweb": "node scripts/benchmark-pheweb.mjs",
+    "benchmark:pheweb2-filters": "node scripts/benchmark-pheweb2-filters.mjs",
+    "audit:loci": "node scripts/audit-500-loci.mjs",
+    "audit:panukbb": "node scripts/audit-multi-ancestry-panukbb.mjs",
+    "audit:sg10k-135": "node scripts/audit-sg10k-135-loci.mjs",
+    "audit:truncation": "node scripts/audit-truncation-sensitivity.mjs",
+    "calibrate:susie": "node scripts/calibrate-susie.mjs",
+    "replay:verify": "node -e \"const { createJiti } = require('jiti'); const { verifyReplayBundleIntegrity } = createJiti(process.cwd() + '/package.json')('./src/lib/pheweb/replay-bundle.ts'); console.log(JSON.stringify(verifyReplayBundleIntegrity(process.argv[1] || 'benchmarks/results/phemesh-replay-bundle.tar.gz'), null, 2));\""
+  },
+  "dependencies": {
+    "@gmod/tabix": "^3.8.2",
+    "clsx": "^2.1.1",
+    "lucide-react": "1.34.0",
+    "next": "16.4.6",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "server-only": "^0.0.1",
+    "tailwind-merge": "^3.6.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@testing-library/jest-dom": "7.0.1",
+    "@testing-library/react": "16.3.2",
+    "@testing-library/user-event": "14.6.6",
+    "@types/node": "^22.20.1",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "4.7.0",
+    "axe-core": "4.13.0",
+    "eslint": "^9",
+    "eslint-config-next": "16.4.6",
+    "jiti": "^2.7.0",
+    "jsdom": "26.1.0",
+    "tailwindcss": "^4",
+    "typescript": "^5",
+    "vite": "7.3.8",
+    "vitest": "4.1.12"
+  }
+}

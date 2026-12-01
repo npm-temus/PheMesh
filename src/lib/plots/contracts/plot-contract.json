@@ -1,0 +1,86 @@
+{
+  "manifest_schema_version": 2,
+  "artifact_schema_version": 2,
+  "peak_algorithm_version": "connected-200kb-source-record-v2",
+  "qq_algorithm_version": "log-rank-400-beta95-source-record-v2",
+  "genome_build": "GRCh38",
+  "thresholds": {
+    "genome_wide_p": 5e-8,
+    "suggestive_p": 1e-5,
+    "peak_candidate_p": 1e-6,
+    "top_hit_p": 1e-6
+  },
+  "peak": { "sprawl_bp": 200000 },
+  "manhattan": {
+    "max_peaks": 500,
+    "max_unbinned": 500,
+    "position_bin_bp": 3000000,
+    "q_buckets": [
+      { "min": 0, "max": 20, "width": 0.05, "include_max": false },
+      { "min": 20, "max": 40, "width": 0.1, "include_max": false },
+      { "min": 40, "max": 323, "width": 0.5, "include_max": true }
+    ]
+  },
+  "filtered_manhattan": {
+    "algorithm_version": "exact-filter-presets-inclusive-v1",
+    "peak_algorithm_version": "connected-200kb-inclusive-v1",
+    "presets": [
+      "all:all",
+      "all:0-0.005",
+      "all:0.005-0.01",
+      "all:0.01-0.05",
+      "all:0.05-0.5",
+      "snv:all",
+      "snv:0-0.005",
+      "snv:0.005-0.01",
+      "snv:0.01-0.05",
+      "snv:0.05-0.5",
+      "indel:all",
+      "indel:0-0.005",
+      "indel:0.005-0.01",
+      "indel:0.01-0.05",
+      "indel:0.05-0.5"
+    ]
+  },
+  "qq": {
+    "max_points": 400,
+    "confidence": 0.95,
+    "maf_strata": [
+      { "min": 0, "max": 0.005, "include_max": false },
+      { "min": 0.005, "max": 0.01, "include_max": false },
+      { "min": 0.01, "max": 0.05, "include_max": false },
+      { "min": 0.05, "max": 0.5, "include_max": true }
+    ]
+  },
+  "limits": {
+    "compressed_bytes": 67108864,
+    "decompressed_bytes": 268435456
+  },
+  "chromosomes": [
+    { "name": "1", "length": 248956422 },
+    { "name": "2", "length": 242193529 },
+    { "name": "3", "length": 198295559 },
+    { "name": "4", "length": 190214555 },
+    { "name": "5", "length": 181538259 },
+    { "name": "6", "length": 170805979 },
+    { "name": "7", "length": 159345973 },
+    { "name": "8", "length": 145138636 },
+    { "name": "9", "length": 138394717 },
+    { "name": "10", "length": 133797422 },
+    { "name": "11", "length": 135086622 },
+    { "name": "12", "length": 133275309 },
+    { "name": "13", "length": 114364328 },
+    { "name": "14", "length": 107043718 },
+    { "name": "15", "length": 101991189 },
+    { "name": "16", "length": 90338345 },
+    { "name": "17", "length": 83257441 },
+    { "name": "18", "length": 80373285 },
+    { "name": "19", "length": 58617616 },
+    { "name": "20", "length": 64444167 },
+    { "name": "21", "length": 46709983 },
+    { "name": "22", "length": 50818468 },
+    { "name": "X", "length": 156040895 },
+    { "name": "Y", "length": 57227415 },
+    { "name": "MT", "length": 16569 }
+  ]
+}

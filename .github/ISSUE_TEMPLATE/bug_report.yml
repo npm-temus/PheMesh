@@ -1,0 +1,48 @@
+name: Bug report
+description: Report an unexpected error, rendering defect, or statistical discrepancy in PheMesh
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting an issue. **Never paste private or restricted cohort summary statistics, participant-level records, or `.env.local` credentials into a public issue.** For security or data-exposure vulnerabilities, follow [SECURITY.md](https://github.com/npm-temus/PheMesh/blob/main/SECURITY.md) instead.
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Clear description of the bug, affected route/endpoint, or statistical discrepancy.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: Please reproduce using a public biobank route (e.g., `/variants/compare?q=rs7903146`) or synthetic fixtures when possible.
+      placeholder: |
+        1. Start PheMesh with `npm run dev` or `docker compose -f docker-compose.demo.yml up`
+        2. Open `/...`
+        3. Observe ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: What did you expect to happen instead?
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, Node.js version (`.nvmrc` pins `22.23.2`), browser, or Docker version.
+      placeholder: "macOS 15 / Ubuntu 24.04, Node 22.23.2, Chrome 131"
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs, receipts, or error codes
+      description: Include `snapshotId`, `SourceReceipt` flags, or stack traces (redacted of any restricted cohort info).
+      render: text

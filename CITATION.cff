@@ -1,0 +1,83 @@
+cff-version: 1.2.0
+title: "PheMesh"
+message: "If you use this software in academic work, please cite it using the metadata below."
+type: software
+version: "1.0.0"
+date-released: "2026-11-30"
+license: MIT
+repository-code: "https://github.com/npm-temus/PheMesh"
+url: "https://github.com/npm-temus/PheMesh"
+abstract: >-
+  PheMesh is an open-source, live, statistically governed federated GWAS and
+  PheWAS analysis engine spanning an optional zero-upload local PheWeb release
+  and 19 live public biobank sources across four transport adapters and five
+  upstream schemas (15 REST portals plus 4 Cloud-Tabix archives—3 Pan-UKBB
+  African, South Asian, and Admixed American AWS S3 archives and the NHGRI-EBI
+  GWAS-SSF v1.0 HELIOS Singapore SG10K multi-ethnic metabolomics archive—across
+  all 6 continental ancestries: UK Biobank TOPMed, UK Biobank HRC/SAIGE,
+  FinnGen R13, Estonian Biobank, CARTaGENE Quebec, EstBB-UKBB NMR
+  Metabolomics, TPMI Taiwan, BioBank Japan, China Kadoorie Biobank, KoGES
+  Korea, FinnGen-MVP-UKBB Meta-Analysis, UKB Imaging Atlas, CLSA, MGI BioVU,
+  Qatar QGP, Pan-UKBB AFR/CSA/AMR, and HELIOS SG10K). Beyond interactive
+  Manhattan, QQ, PheWAS, regional LD, gene locus, global search, and
+  allele-aligned variant comparison views, PheMesh enforces strict
+  regression-scale partitioning, same-ancestry palindromic strand-flip guards,
+  fail-closed sample-overlap blocking (including undeclared local cohorts and
+  validated overlapGroups), fail-closed upstream p-value truncation
+  detection (PVAL_TRUNCATED_SUMMARY_STATS), live 500 kb cross-build
+  (GRCh38 <-> GRCh37) Wakefield coloc.abf with configurable 50–95%
+  minCsCoverage gating (80% default) and joint SNP.PP_H4 credible-set
+  narrowing, 5-state Zhong-Prentice cross-ancestry transferability, zero-overlap
+  Maximal Independent Subset (MIS) hierarchical heterogeneity decomposition
+  (Cochran's Q/I^2, Paule-Mandel tau^2, Shapley EAF-vs-beta attribution),
+  SHA-256 cryptographic provenance receipts, and an optional streaming Rust
+  GWAS-SSF local-release ingestion pipeline (phemesh-ingest) with zero upload
+  of local summary statistics.
+keywords:
+  - GWAS
+  - PheWAS
+  - PheMesh
+  - PheWeb
+  - colocalization
+  - coloc.abf
+  - fine-mapping
+  - credible-sets
+  - cross-ancestry
+  - heterogeneity
+  - liftover
+  - genomics
+  - biobank
+  - bioinformatics
+authors:
+  - family-names: "Guo"
+    given-names: "Nathan"
+    email: "kl.nathan.guo@gmail.com"
+    orcid: "https://orcid.org/0009-0006-1872-6530"
+    affiliation: "Data & AI, Temus, Singapore; Precision Health Research, Singapore (PRECISE), Singapore"
+  - family-names: "Lam"
+    given-names: "Max"
+    orcid: "https://orcid.org/0000-0002-4256-7844"
+    affiliation: "Precision Health Research, Singapore (PRECISE), Singapore; Lee Kong Chian School of Medicine, Nanyang Technological University, Singapore"
+contact:
+  - family-names: "Guo"
+    given-names: "Nathan"
+    email: "kl.nathan.guo@gmail.com"
+    orcid: "https://orcid.org/0009-0006-1872-6530"
+    affiliation: "Data & AI, Temus, Singapore; Precision Health Research, Singapore (PRECISE), Singapore"
+# Uncomment and populate `doi` and `preferred-citation` once an archival Zenodo
+# snapshot and/or manuscript DOI are minted:
+# doi: "10.5281/zenodo.XXXXXXX"
+# preferred-citation:
+#   type: article
+#   title: "PheMesh enables harmonized, zero-upload exploration across global and local GWAS biobanks"
+#   journal: "<Journal Name>"
+#   year: 2026
+#   doi: "<Manuscript DOI>"
+#   authors:
+#     - family-names: "Guo"
+#       given-names: "Nathan"
+#       email: "kl.nathan.guo@gmail.com"
+#       orcid: "https://orcid.org/0009-0006-1872-6530"
+#     - family-names: "Lam"
+#       given-names: "Max"
+#       orcid: "https://orcid.org/0000-0002-4256-7844"

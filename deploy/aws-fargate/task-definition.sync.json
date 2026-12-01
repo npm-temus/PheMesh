@@ -1,0 +1,103 @@
+{
+  "family": "phemesh-release-sync",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "2048",
+  "memory": "4096",
+  "runtimePlatform": {
+    "cpuArchitecture": "ARM64",
+    "operatingSystemFamily": "LINUX"
+  },
+  "executionRoleArn": "arn:aws:iam::<ACCOUNT_ID>:role/phemesh-ecs-execution",
+  "taskRoleArn": "arn:aws:iam::<ACCOUNT_ID>:role/phemesh-ecs-sync-task",
+  "containerDefinitions": [
+    {
+      "name": "sync-from-s3",
+      "image": "public.ecr.aws/aws-cli/aws-cli:latest",
+      "essential": false,
+      "entryPoint": ["sh", "-c"],
+      "command": [
+        "set -eu; TARGET=\"/releases/${RELEASE_ID}\"; mkdir -p \"$TARGET\"; echo \"[sync] Syncing s3://${S3_BUCKET}/releases/${RELEASE_ID}/data -> $TARGET\"; aws s3 sync \"s3://${S3_BUCKET}/releases/${RELEASE_ID}/data\" \"$TARGET\" --delete --exclude \"release-manifest.json\"; if aws s3 ls \"s3://${S3_BUCKET}/releases/${RELEASE_ID}/pheweb-scans/\" >/dev/null 2>&1; then mkdir -p /cache/pheweb-scans; echo \"[sync] Syncing warm plot cache -> /cache/pheweb-scans\"; aws s3 sync \"s3://${S3_BUCKET}/releases/${RELEASE_ID}/pheweb-scans\" /cache/pheweb-scans; fi; echo \"[sync] S3 -> EFS sync complete.\""
+      ],
+      "environment": [
+        { "name": "S3_BUCKET", "value": "<S3_DATA_BUCKET>" },
+        { "name": "RELEASE_ID", "value": "helios-sg10k-v1" }
+      ],
+      "mountPoints": [
+        {
+          "sourceVolume": "phemesh-releases-root",
+          "containerPath": "/releases",
+          "readOnly": false
+        },
+        {
+          "sourceVolume": "phemesh-cache",
+          "containerPath": "/cache",
+          "readOnly": false
+        }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/phemesh-release-sync",
+          "awslogs-region": "<REGION>",
+          "awslogs-stream-prefix": "sync"
+        }
+      }
+    },
+    {
+      "name": "seal-manifest",
+      "image": "<ACCOUNT_ID>.dkr.ecr.<REGION>.amazonaws.com/phemesh:<IMAGE_TAG>",
+      "essential": true,
+      "dependsOn": [
+        {
+          "containerName": "sync-from-s3",
+          "condition": "SUCCESS"
+        }
+      ],
+      "entryPoint": ["sh", "-c"],
+      "environment": [
+        { "name": "RELEASE_ID", "value": "helios-sg10k-v1" }
+      ],
+      "command": ["node scripts/create-release-manifest.mjs \"/releases/${RELEASE_ID}\""],
+      "mountPoints": [
+        {
+          "sourceVolume": "phemesh-releases-root",
+          "containerPath": "/releases",
+          "readOnly": false
+        }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/phemesh-release-sync",
+          "awslogs-region": "<REGION>",
+          "awslogs-stream-prefix": "seal"
+        }
+      }
+    }
+  ],
+  "volumes": [
+    {
+      "name": "phemesh-releases-root",
+      "efsVolumeConfiguration": {
+        "fileSystemId": "<EFS_FILE_SYSTEM_ID>",
+        "transitEncryption": "ENABLED",
+        "authorizationConfig": {
+          "accessPointId": "<EFS_RELEASES_ROOT_ACCESS_POINT_ID>",
+          "iam": "ENABLED"
+        }
+      }
+    },
+    {
+      "name": "phemesh-cache",
+      "efsVolumeConfiguration": {
+        "fileSystemId": "<EFS_FILE_SYSTEM_ID>",
+        "transitEncryption": "ENABLED",
+        "authorizationConfig": {
+          "accessPointId": "<EFS_CACHE_ACCESS_POINT_ID>",
+          "iam": "ENABLED"
+        }
+      }
+    }
+  ]
+}

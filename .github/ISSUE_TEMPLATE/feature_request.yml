@@ -1,0 +1,24 @@
+name: Feature request or new public biobank source
+description: Propose a new analysis capability, UI improvement, or public biobank adapter
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or research need
+      description: What genomic analysis workflow or public cohort integration would this enable?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Describe the desired UX, statistical behavior, or upstream public portal API/build/license metadata.
+    validations:
+      required: true
+  - type: textarea
+    id: governance
+    attributes:
+      label: Statistical governance & data-use considerations
+      description: Note genome build (`GRCh37`/`GRCh38`), regression scale (`log_odds` vs quantitative), known cohort overlaps, and upstream terms of use if proposing a new biobank source.

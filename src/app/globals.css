@@ -1,0 +1,423 @@
+@import "tailwindcss";
+
+/* Shared outer alignment for navigation, pages, and loading/error states. */
+@utility app-container {
+  width: 100%;
+  min-width: 0;
+  max-width: 1400px;
+  margin-inline: auto;
+  padding-inline: 1rem;
+
+  @media (width >= 40rem) {
+    padding-inline: 1.5rem;
+  }
+}
+
+html[data-navigation-pending="true"] body::before {
+  content: "";
+  position: fixed;
+  inset: 0 auto auto 0;
+  z-index: 9999;
+  width: 42%;
+  height: 3px;
+  pointer-events: none;
+  background: linear-gradient(90deg, #584199, #9d8bd5, #584199);
+  box-shadow: 0 0 10px rgb(88 65 153 / 45%);
+  animation: route-progress 1.1s ease-in-out infinite;
+}
+
+@keyframes route-progress {
+  from {
+    transform: translateX(-105%);
+  }
+  to {
+    transform: translateX(345%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-navigation-pending="true"] body::before {
+    width: 100%;
+    animation: none;
+  }
+}
+
+/* ============================================
+   HAND-DRAWN DESIGN SYSTEM TOKENS
+   ============================================ */
+
+:root {
+  /* Core Color Palette */
+  --hd-paper: #fafbff;
+  --hd-pencil: #2d2d2d;
+  --hd-muted: #f4f5f8;
+  --hd-accent-blue: #2d5da1;
+
+  /* Semantic Color Aliases */
+  --background: var(--hd-paper);
+  --foreground: var(--hd-pencil);
+  --muted: var(--hd-muted);
+  --accent-secondary: var(--hd-accent-blue);
+  --border-color: #e2e4e8;
+  --muted-foreground: #596170;
+
+  /* Border Radii — subtle, not decorative (max md = 6px) */
+  --radius: 0.5rem;
+  --radius-wobbly: 6px;
+  --radius-wobbly-sm: 4px;
+
+  /* Badge Colors - semantic data types */
+  --badge-continuous-bg: #d4edda;
+  --badge-continuous-text: #155724;
+  --badge-categorical-bg: #e2d5f2;
+  --badge-categorical-text: #4a1c7c;
+  --badge-binary-bg: #fce4ec;
+  --badge-binary-text: #880e4f;
+  --badge-log-bg: #cce5ff;
+  --badge-log-text: #004085;
+
+  /* ── Signal / credibility semantics ──────────────────────────────
+     One consistent language for "is it significant?" and "how
+     trustworthy?" — reused by p-values, result tables, inspectors and notices. */
+  --sig: #c81e1e;          /* genome-wide significant (>= 5.2:1 on white & muted tints) */
+  --caution: #b45309;      /* rare / low-MAC, use with care */
+  --caution-soft: #fef3c7;
+
+  /* Transition timing */
+  --transition-fast: 100ms;
+  --transition-normal: 150ms;
+}
+
+/* ============================================
+   TAILWIND THEME INTEGRATION
+   ============================================ */
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-accent-secondary: var(--accent-secondary);
+  --color-border: var(--border-color);
+  --color-muted-foreground: var(--muted-foreground);
+
+  /* Fresh visualization primitives use the standard shadcn semantic names.
+     Their values are supplied only inside .viz-next below. */
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: calc(var(--radius) - 2px);
+  --radius-xl: calc(var(--radius) - 2px);
+  --radius-2xl: calc(var(--radius) - 2px);
+  --radius-3xl: calc(var(--radius) - 2px);
+  --radius-4xl: calc(var(--radius) - 2px);
+
+  /* Signal / credibility semantic colors (text-sig, text-caution, bg-caution-soft) */
+  --color-sig: var(--sig);
+  --color-caution: var(--caution);
+  --color-caution-soft: var(--caution-soft);
+
+  --font-sans: var(--font-geist, system-ui), sans-serif;
+  --font-heading: var(--font-geist, system-ui), sans-serif;
+  --font-mono: var(--font-geist-mono, ui-monospace, monospace);
+}
+
+/* Keep the fresh visualization workspace self-contained. Existing root tokens
+   above remain the site-wide design system; only new visualization surfaces
+   opt into these shadcn semantic values. */
+.viz-next {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.49 0 0);
+  --border: oklch(0.922 0 0);
+  --border-color: var(--border);
+  --input: oklch(0.922 0 0);
+  --ring: var(--accent-secondary);
+  --radius: 0.5rem;
+}
+
+/*
+ * Tailwind v4's preflight is `border: 0 solid` with NO colour, so a bare
+ * `border` / `border-b` utility inherits `currentColor`. Inside `.viz-next`
+ * that is `--foreground` = oklch(0.145 0 0), so every workspace card, evidence
+ * rail, table row and popover was painting a near-black hairline while
+ * declaring the light `--border` token -- measured oklch(0.145 0 0) against a
+ * declared oklch(0.922 0 0). Roughly fifty call sites are affected across the
+ * visualization tree.
+ *
+ * This is the default shadcn ships with its Tailwind v4 setup and that this
+ * project omitted. It sits in `@layer base` on purpose: the utilities layer
+ * wins, so any explicit `border-border`, `border-sig/30`, `border-input` or
+ * arbitrary border colour still overrides it. Scoped to `.viz-next` so the
+ * site-wide hand-drawn system keeps its own `--border-color`.
+ */
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--border-color, #e2e4e8);
+  }
+
+  .viz-next,
+  .viz-next *,
+  .viz-next *::before,
+  .viz-next *::after {
+    border-color: var(--border);
+  }
+}
+
+/* ============================================
+   BASE STYLES
+   ============================================ */
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-geist, system-ui), sans-serif;
+}
+
+/* Reserve room for dropdown arrows and keep them inset from the border.
+   Unlayered so per-control padding utilities cannot crowd the arrow. */
+select:not([multiple]):not([size]),
+select:not([multiple])[size="1"] {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  align-items: center;
+  align-content: center;
+  padding-right: 2.5rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23374151' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 1rem;
+}
+
+/* Suppress the built-in ::picker-icon triangle when a browser renders customizable
+   select internals (base-select) so it never duplicates the custom chevron. */
+select:not([multiple]):not([size])::picker-icon,
+select:not([multiple])[size="1"]::picker-icon {
+  display: none;
+  content: none;
+}
+
+@media (forced-colors: active) {
+  select:not([multiple]):not([size]),
+  select:not([multiple])[size="1"] {
+    -webkit-appearance: auto;
+    -moz-appearance: auto;
+    appearance: auto;
+    background-image: none;
+  }
+
+  select:not([multiple]):not([size])::picker-icon,
+  select:not([multiple])[size="1"]::picker-icon {
+    display: revert;
+    content: revert;
+  }
+}
+
+@media (pointer: coarse) {
+  .viz-next :is(button:not([disabled]), select:not([disabled]), [role="button"]:not([aria-disabled="true"]), [role="combobox"]:not([aria-disabled="true"]), [role="menuitem"]:not([aria-disabled="true"]), [role="option"]:not([aria-disabled="true"]), a[href]) {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .viz-next a[href] {
+    display: inline-flex;
+    align-items: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .viz-next,
+  .viz-next::backdrop,
+  .viz-next *,
+  .viz-next *::before,
+  .viz-next *::after,
+  .transition-hand,
+  .transition-hand-fast {
+    scroll-behavior: auto !important;
+    animation-delay: 0s !important;
+    animation-duration: 0s !important;
+    transition-delay: 0s !important;
+    transition-duration: 0s !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .viz-next :focus-visible,
+  [data-plot-root]:focus-visible,
+  [data-plot-root] :focus-visible,
+  [data-regional-plot]:focus-visible,
+  [data-regional-plot] :focus-visible {
+    outline: 3px solid Highlight !important;
+    outline-offset: 3px;
+  }
+
+  .viz-next :is([aria-pressed="true"], [data-state="selected"]) {
+    outline: 3px solid Highlight !important;
+    outline-offset: -3px;
+  }
+
+  :is(.viz-next, [data-plot-root]) svg :is([data-layer*="threshold"], [data-layer*="axis-break"], [stroke-dasharray]) {
+    stroke: CanvasText !important;
+    stroke-width: 2px !important;
+  }
+
+  :is(.viz-next, [data-plot-root]) canvas {
+    border: 1px solid CanvasText;
+  }
+}
+
+@layer base {
+  /*
+   * Suppress the default focus ring ONLY for mouse/programmatic focus, while
+   * preserving keyboard focus rings (`:focus-visible`) everywhere — especially
+   * across interactive Manhattan and QQ plot surfaces.
+   */
+  :focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent-secondary);
+    outline-offset: 2px;
+  }
+
+  /* Higher specificity inside @layer base so dark purple heroes get a white
+     fallback outline while Tailwind focus-visible utilities still win cleanly. */
+  .variant-hero :focus-visible,
+  .region-hero :focus-visible {
+    outline-color: #fff;
+  }
+
+  /* Typography defaults */
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  .font-heading {
+    font-family: var(--font-geist, system-ui), sans-serif;
+    font-weight: 700;
+  }
+
+  code,
+  kbd,
+  samp,
+  pre {
+    font-family: var(--font-geist-mono, ui-monospace, monospace);
+  }
+}
+
+/* ============================================
+   UTILITY CLASSES
+   ============================================ */
+
+/* Wobbly border utilities */
+.border-wobbly {
+  border-radius: var(--radius-wobbly);
+}
+
+.border-wobbly-sm {
+  border-radius: var(--radius-wobbly-sm);
+}
+
+/* Transition utility for hand-drawn interactions */
+.transition-hand {
+  transition-property: color, background-color, border-color, transform, box-shadow;
+  transition-duration: var(--transition-normal);
+  transition-timing-function: ease-out;
+}
+
+.transition-hand-fast {
+  transition-property: color, background-color, border-color, transform, box-shadow;
+  transition-duration: var(--transition-fast);
+  transition-timing-function: ease-out;
+}
+
+/* Equal-width digits so p-value / β / position columns line up.
+   Same Inter font, same size — only the figure spacing changes. */
+.font-mono,
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ============================================
+   MANHATTAN PLOT MOTION (phenotype page)
+   ============================================
+   Marks that follow the pointer and the selection arrive cleanly in the overlay
+   SVG and tooltip card. Plain classes and keyframes rather than utilities, because
+   a utility that names a keyframe or a custom property is not always emitted.
+
+   Everything that fades (`mp-arrive`, `mp-ping`, `mp-card`) lives in the second
+   svg or outside both, which the PNG export never reads.
+
+   Each animation is `backwards`-filled, so an element waits in its first frame
+   through its `--mp-delay`; `--mp-dur` and `--mp-ease` are the dials a caller turns. */
+@keyframes mp-arrive {
+  from {
+    opacity: 0;
+    transform: scale(0.35);
+  }
+}
+
+@keyframes mp-ping {
+  from {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.2);
+  }
+}
+
+@keyframes mp-card {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+}
+
+.mp-arrive,
+.mp-ping {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+
+.mp-arrive {
+  animation: mp-arrive var(--mp-dur, 300ms) var(--mp-ease, cubic-bezier(0.34, 1.56, 0.64, 1)) var(--mp-delay, 0ms) backwards;
+}
+
+/* The ping is invisible until its turn: `backwards` would paint its first keyframe (a ring at 55%) through the
+   delay, so it rests at opacity 0 and only `forwards` holds the last frame. */
+.mp-ping {
+  opacity: 0;
+  animation: mp-ping var(--mp-dur, 720ms) cubic-bezier(0.2, 0.7, 0.3, 1) var(--mp-delay, 0ms) forwards;
+}
+
+.mp-card {
+  animation: mp-card 140ms ease-out backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mp-arrive,
+  .mp-card {
+    animation: none;
+  }
+
+  .mp-ping {
+    display: none;
+  }
+}

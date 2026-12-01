@@ -1,0 +1,87 @@
+site_name: PheMesh
+site_description: >-
+  User, reviewer, development, deployment, and operations documentation for
+  PheMesh.
+repo_url: https://github.com/npm-temus/PheMesh
+repo_name: npm-temus/PheMesh
+edit_uri: ""
+
+docs_dir: docs
+site_dir: site
+
+theme:
+  name: material
+  language: en
+  font: false
+  palette:
+    - scheme: default
+      primary: deep purple
+      accent: teal
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - scheme: slate
+      primary: deep purple
+      accent: teal
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.expand
+    - navigation.top
+    - search.highlight
+    - search.suggest
+    - content.code.copy
+    - toc.follow
+
+plugins:
+  - search
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tabbed:
+      alternate_style: true
+
+extra_css:
+  - stylesheets/extra.css
+
+validation:
+  nav:
+    omitted_files: warn
+  links:
+    not_found: warn
+    anchors: warn
+    unrecognized_links: warn
+
+nav:
+  - Home: index.md
+  - Guides:
+      - Public Demo & Reviewer Guide: reviewer-demo.md
+      - Using PheMesh: using-the-browser.md
+      - Datasets: datasets.md
+  - Technical Reference:
+      - Architecture: architecture.md
+      - Data and Configuration: data-and-configuration.md
+      - API: api.md
+      - Development and Documentation: development.md
+  - Deployment:
+      - Start Here: deployment/index.md
+      - Docker: deployment/docker.md
+      - AWS ECS Fargate: deployment/aws-fargate.md
+      - Operations and Troubleshooting: deployment/operations.md

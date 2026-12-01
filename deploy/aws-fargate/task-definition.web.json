@@ -1,0 +1,91 @@
+{
+  "family": "phemesh-web",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "1024",
+  "memory": "4096",
+  "runtimePlatform": {
+    "cpuArchitecture": "ARM64",
+    "operatingSystemFamily": "LINUX"
+  },
+  "executionRoleArn": "arn:aws:iam::<ACCOUNT_ID>:role/phemesh-ecs-execution",
+  "taskRoleArn": "arn:aws:iam::<ACCOUNT_ID>:role/phemesh-ecs-web-task",
+  "containerDefinitions": [
+    {
+      "name": "phemesh",
+      "image": "<ACCOUNT_ID>.dkr.ecr.<REGION>.amazonaws.com/phemesh:<IMAGE_TAG>",
+      "essential": true,
+      "portMappings": [
+        {
+          "containerPort": 3000,
+          "protocol": "tcp"
+        }
+      ],
+      "environment": [
+        { "name": "NODE_ENV", "value": "production" },
+        { "name": "HOSTNAME", "value": "0.0.0.0" },
+        { "name": "PORT", "value": "3000" },
+        { "name": "PHEWEB_DATA_DIR", "value": "/data" },
+        { "name": "PHEWEB_SCAN_CACHE_DIR", "value": "/cache/pheweb-scans" },
+        { "name": "PHEWEB_SCAN_CACHE_MAX_ENTRIES", "value": "400" },
+        { "name": "EXPORTS_ENABLED", "value": "true" },
+        { "name": "REGION_ANNOTATIONS_ENABLED", "value": "true" },
+        { "name": "VARIANT_LOOKUPS_ENABLED", "value": "true" }
+      ],
+      "mountPoints": [
+        {
+          "sourceVolume": "phemesh-release",
+          "containerPath": "/data",
+          "readOnly": true
+        },
+        {
+          "sourceVolume": "phemesh-cache",
+          "containerPath": "/cache",
+          "readOnly": false
+        }
+      ],
+      "healthCheck": {
+        "command": [
+          "CMD-SHELL",
+          "node -e \"fetch('http://127.0.0.1:3000/api/health').then((r)=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""
+        ],
+        "interval": 30,
+        "timeout": 5,
+        "retries": 3,
+        "startPeriod": 60
+      },
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/phemesh-web",
+          "awslogs-region": "<REGION>",
+          "awslogs-stream-prefix": "web"
+        }
+      }
+    }
+  ],
+  "volumes": [
+    {
+      "name": "phemesh-release",
+      "efsVolumeConfiguration": {
+        "fileSystemId": "<EFS_FILE_SYSTEM_ID>",
+        "transitEncryption": "ENABLED",
+        "authorizationConfig": {
+          "accessPointId": "<EFS_RELEASE_ACCESS_POINT_ID>",
+          "iam": "ENABLED"
+        }
+      }
+    },
+    {
+      "name": "phemesh-cache",
+      "efsVolumeConfiguration": {
+        "fileSystemId": "<EFS_FILE_SYSTEM_ID>",
+        "transitEncryption": "ENABLED",
+        "authorizationConfig": {
+          "accessPointId": "<EFS_CACHE_ACCESS_POINT_ID>",
+          "iam": "ENABLED"
+        }
+      }
+    }
+  ]
+}

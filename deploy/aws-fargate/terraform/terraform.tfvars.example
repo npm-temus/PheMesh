@@ -1,0 +1,22 @@
+aws_region        = "ap-southeast-1"
+name_prefix       = "phemesh"
+vpc_id            = "vpc-0123456789abcdef0"
+public_subnet_ids = ["subnet-aaaaaaaa", "subnet-bbbbbbbb"]
+
+# Leave empty to run Fargate in public_subnet_ids (no NAT Gateway cost),
+# or provide private subnets (1 per AZ) and set assign_public_ip = false.
+task_subnet_ids  = []
+assign_public_ip = true
+
+release_id             = "helios-sg10k-v1"
+image_tag              = "latest"
+cpu_architecture       = "ARM64"
+web_cpu                = 1024
+web_memory             = 4096
+scan_cache_max_entries = 400
+
+# Set to 0 on first apply until you push the image and run the sync task, then set to 1+.
+desired_count = 0
+
+# Optional: set your ACM certificate ARN once your domain is ready.
+acm_certificate_arn = ""

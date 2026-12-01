@@ -1,0 +1,47 @@
+# Public-browsing demo preset for peer reviewers and open-source evaluation.
+# Runs the production standalone Next.js container with zero local data mounted:
+# all 19 public biobank sources (20 total datasets with an optional local GRCh38
+# PheWeb 1 release) across four transport adapters and five upstream schemas
+# (11 PheWeb 1 REST, 2 PheWeb 2 REST, 2 FinnGen REST, and 4 Cloud-Tabix
+# `remote_tabix` archives — 3 Pan-UKBB AWS S3 + 1 NHGRI-EBI GWAS-SSF v1.0: UK
+# Biobank TOPMed, UK Biobank HRC/SAIGE, FinnGen R13, Estonian Biobank, CARTaGENE
+# Quebec, EstBB-UKBB NMR Metabolomics, TPMI Taiwan, BioBank Japan, China
+# Kadoorie Biobank, KoGES Korea, FinnGen-MVP-UKBB Meta-Analysis, UKB Imaging
+# Atlas, CLSA, MGI BioVU, Qatar QGP, Pan-UKBB AFR/CSA/AMR, and HELIOS Singapore
+# Metabolomics SG10K), cross-biobank global search (`/search`), and live
+# allele-aligned variant comparison (`/variants/compare`) work out of the box,
+# and the root landing page (`/`) defaults directly to the All datasets
+# cross-biobank search and 19-source public directory.
+#
+# Usage:
+#   docker compose -f docker-compose.demo.yml up --build
+# Open:
+#   http://localhost:3000
+
+services:
+  phemesh-demo:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      EXPORTS_ENABLED: "true"
+      REGION_ANNOTATIONS_ENABLED: "true"
+      VARIANT_LOOKUPS_ENABLED: "true"
+    # In deployments with a mounted local PheWeb release, /api/health verifies
+    # that local data is readable. For the zero-data public demo, probe the root
+    # page instead so the container reports healthy without a local /data mount.
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/').then((r)=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
+      retries: 3

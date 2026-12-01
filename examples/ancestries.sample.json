@@ -1,0 +1,8 @@
+{
+  "ancestries": [
+    { "id": "All-mega", "pooled": true, "color": "#9467bd" },
+    { "id": "Bangladesh", "color": "#2d5da1" },
+    { "id": "Pakistan", "color": "#e07b39" },
+    { "id": "Srilanka", "label": "Sri Lanka", "color": "#2ca02c" }
+  ]
+}

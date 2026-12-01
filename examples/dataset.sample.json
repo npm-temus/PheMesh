@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "name": "Local dataset",
+  "shortName": "Local",
+  "identityStatus": "unverified",
+  "genomeBuild": "GRCh38",
+  "description": "Genome-wide association results from the mounted PheWeb data tree. Cohort identity has not been confirmed.",
+  "provenance": "The supplied files do not establish the cohort identity or analysis methods. Ancestry labels alone do not identify a study.",
+  "participants": "Not supplied",
+  "methods": [],
+  "overlapGroups": [],
+  "declaredDisjointPublic": false
+}

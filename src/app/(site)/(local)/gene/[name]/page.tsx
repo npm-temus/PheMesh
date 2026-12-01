@@ -1,0 +1,22 @@
+import { renderGenePage } from "@/features/gene-page/page";
+import { decodeRouteSegment, renderPageRoute, datasetPageMetadata } from "@/server/page-routes";
+import { getLocalDataset } from "@/lib/pheweb/local-dataset";
+import type { SearchParamRecord } from "@/features/visualizations-next/contracts";
+
+type Props = { params: Promise<{ name: string }>; searchParams?: Promise<SearchParamRecord> };
+
+export async function generateMetadata(props: Props) {
+  const raw = await props.params;
+  const dataset = getLocalDataset();
+  const searchParams = (await props.searchParams) ?? {};
+  const name = raw.name;
+  return datasetPageMetadata({ dataset, kind: "gene", identity: name, pathname: `/gene/${encodeURIComponent(raw.name)}`, searchParams });
+}
+
+export default async function GeneRoute(props: Props) {
+  const raw = await props.params;
+  const dataset = getLocalDataset();
+  const searchParams = (await props.searchParams) ?? {};
+  const name = decodeRouteSegment(raw.name);
+  return renderPageRoute({ dataset, pathname: `/gene/${raw.name}`, searchParams, genomic: true, render: () => renderGenePage({ dataset, searchParams, name }) });
+}

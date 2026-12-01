@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "primaryChromosomes": [
+    "chr1",
+    "chr2",
+    "chr3",
+    "chr4",
+    "chr5",
+    "chr6",
+    "chr7",
+    "chr8",
+    "chr9",
+    "chr10",
+    "chr11",
+    "chr12",
+    "chr13",
+    "chr14",
+    "chr15",
+    "chr16",
+    "chr17",
+    "chr18",
+    "chr19",
+    "chr20",
+    "chr21",
+    "chr22",
+    "chrX",
+    "chrY",
+    "chrM"
+  ],
+  "chains": {
+    "hg38ToHg19.primary": {
+      "sourceUrl": "https://hgdownload.soe.ucsc.edu/goldenPath/hg38/liftOver/hg38ToHg19.over.chain.gz",
+      "file": "hg38ToHg19.primary.chain.gz",
+      "rawGzipSha256": "14a712e8e147d9fc8e9d87d51977b46f6f8ddb93efbe5d0843d86b6205f587b1",
+      "rawGzipBytes": 1246411,
+      "filteredGzipSha256": "c1cdc98a2cff82cce5a26cd44eefdc1cbee0431928f322cdedc8d513f948fb39",
+      "filteredGzipBytes": 702877,
+      "filteredTextBytes": 2205244,
+      "totalChainsInSource": 25374,
+      "retainedPrimaryChains": 15244,
+      "retainedBlocks": 96037
+    },
+    "hg19ToHg38.primary": {
+      "sourceUrl": "https://hgdownload.soe.ucsc.edu/goldenPath/hg19/liftOver/hg19ToHg38.over.chain.gz",
+      "file": "hg19ToHg38.primary.chain.gz",
+      "rawGzipSha256": "5c0598e500ceb5a78c73086929e8ef993aec309bcafb595139b53d440b125a1d",
+      "rawGzipBytes": 227698,
+      "filteredGzipSha256": "1a77dd99ce467c0e7d7e2aefa7587e2a482a6697c767b7bce15802f4bd544145",
+      "filteredGzipBytes": 204960,
+      "filteredTextBytes": 559466,
+      "totalChainsInSource": 1278,
+      "retainedPrimaryChains": 1055,
+      "retainedBlocks": 51050
+    }
+  }
+}

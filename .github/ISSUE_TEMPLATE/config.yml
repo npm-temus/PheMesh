@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security & Data-Governance Vulnerability Report
+    url: https://github.com/npm-temus/PheMesh/security/advisories/new
+    about: Privately report a security vulnerability or data-exposure risk (do not open a public issue).
+  - name: Documentation & Reviewer Guide
+    url: https://github.com/npm-temus/PheMesh/blob/main/docs/reviewer-demo.md
+    about: Read the zero-data quick start, clean-room replay verification, and API documentation.

@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "id": "helios-sg10k",
+  "pubmedId": "41469377",
+  "ancestry": {
+    "id": "sg-all",
+    "label": "Singapore (Chinese, Malay & Indian)",
+    "pooled": true,
+    "color": "#584199"
+  },
+  "dataset": {
+    "name": "HELIOS Singapore Metabolomics (SG10K)",
+    "shortName": "HELIOS SG10K",
+    "identityStatus": "confirmed",
+    "genomeBuild": "GRCh38",
+    "ancestryGroup": "Multi-ancestry",
+    "modality": "Metabolomics",
+    "defaultLdPopulation": "ALL",
+    "overlapGroups": ["helios-sg"],
+    "participants": "8,234",
+    "defaultSampleSize": 8234,
+    "description": "Multi-ethnic Singapore whole-genome sequencing metabolomics GWAS across 153 untargeted Metabolon plasma metabolites in 8,234 Chinese, Malay, and Indian HELIOS (SG10K) participants, stored as a full indexed local PheMesh release.",
+    "provenance": "Built directly from NHGRI-EBI GWAS Catalog harmonised GWAS-SSF v1.0 archives for PMID 41469377 (GCST90557814–GCST90557966; Wang, Mina et al., Nature Communications 2025, doi:10.1038/s41467-025-65774-0; CC0 1.0 Public Domain), MD5-verified against upstream -meta.yaml sidecars and annotated against GENCODE v37 GRCh38 + HGNC.",
+    "methods": [
+      {
+        "title": "Cohort & WGS Metabolomics",
+        "text": "Health for Life in Singapore (HELIOS; SG10K) whole-genome sequencing across 8,234 Singaporean Chinese (EAS), Malay (SEA), and Indian (SAS) adults profiled on the untargeted Metabolon LC-MS platform (153 full-genome plasma metabolites)."
+      },
+      {
+        "title": "Association Model & Harmonisation",
+        "text": "Quantitative regression with REGENIE v3.4 adjusted for age, sex, 20 genetic principal components, and batch on GRCh38, harmonised to EBI GWAS-SSF v1.0 with effect_allele mapped to alt and other_allele mapped to ref."
+      }
+    ]
+  },
+  "categoryRules": {
+    "defaultCategory": "Amino Acids & Peptides",
+    "prefixRules": [
+      { "prefix": "X-", "category": "Uncharacterized (X-*)" }
+    ],
+    "keywordRules": [
+      {
+        "category": "Sphingolipids",
+        "keywords": ["sphingomyelin", "sphingosine", "sphingadienine", "ceramide"]
+      },
+      {
+        "category": "Phospholipids",
+        "keywords": ["-gpc", "-gpe", "-gpi", "phosphatidyl", "choline"]
+      },
+      {
+        "category": "Fatty Acids & Acylcarnitines",
+        "keywords": [
+          "carnitine",
+          "docosahexaenoate",
+          "undecenoate",
+          "sebacate",
+          "decenoate",
+          "heneicosapentaenoate",
+          "hexadecenedioate",
+          "laurate",
+          "palmitoleate"
+        ]
+      },
+      {
+        "category": "Steroids",
+        "keywords": ["dhea", "dehydroepiandrosterone", "steroid"]
+      },
+      {
+        "category": "Xenobiotics",
+        "keywords": ["pfos", "pfoa", "perfluoro", "thymol", "guaiacol", "eugenol", "naphthol", "benzoic"]
+      },
+      {
+        "category": "Nucleotides, Cofactors & Carbohydrates",
+        "keywords": ["uridine", "adenosine", "orotate", "mannose", "mannonate", "cehc", "carotene"]
+      }
+    ]
+  },
+  "verification": {
+    "expectedSeriesCount": 153,
+    "minVariantsPerSeries": 10000000,
+    "expectedSampleSize": 8234,
+    "ebiParityLoci": [
+      { "locus": "SPTLC3", "accession": "GCST90557882", "chrom": "20", "pos": 12978750 },
+      { "locus": "FADS1/2", "accession": "GCST90557916", "chrom": "11", "pos": 61820000 },
+      { "locus": "GATM", "accession": "GCST90557930", "chrom": "15", "pos": 45360000 },
+      { "locus": "ACADM", "accession": "GCST90557822", "chrom": "1", "pos": 75760000 },
+      { "locus": "CYP3A5", "accession": "GCST90557847", "chrom": "7", "pos": 99672916 },
+      { "locus": "GCKR", "accession": "GCST90557943", "chrom": "2", "pos": 27508073 }
+    ],
+    "matrixFullCheckVariant": { "chrom": "20", "pos": 12978750, "ref": "T", "alt": "C", "rsid": "rs4814176" },
+    "geneExpectations": [
+      { "gene": "SPTLC3", "traitRegex": "sphingomyelin|sphingosine|ceramide", "maxPval": 1e-20 },
+      { "gene": "FADS1", "traitRegex": "gpc|gpe|phosphatidyl|docosahexaen", "maxPval": 1e-50 },
+      { "gene": "ACADM", "traitRegex": "carnitine|decenoate|octanoate|sebacate", "maxPval": 1e-20 },
+      { "gene": "CYP3A5", "traitRegex": "dhea|steroid", "maxPval": 1e-15 },
+      { "gene": "GCKR", "traitRegex": "mannose", "maxPval": 1e-20 }
+    ],
+    "colocBenchmark": {
+      "trait1": "GCST90557882",
+      "dataset2": "estbb-ukb-nmr",
+      "trait2": "Sphingomyelins",
+      "chrom": "20",
+      "pos": 12994500,
+      "minPpH4": 0.99,
+      "expectedJointCsSize": 5
+    }
+  }
+}

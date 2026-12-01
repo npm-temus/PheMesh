@@ -1,0 +1,43 @@
+{
+  "title": "PheMesh",
+  "version": "1.0.0",
+  "upload_type": "software",
+  "license": "mit",
+  "access_right": "open",
+  "description": "PheMesh is an open-source, live, statistically governed federated GWAS and PheWAS analysis engine spanning an optional zero-upload local PheWeb release and 19 live public biobank sources across four transport adapters and five upstream schemas (15 REST portals plus 4 Cloud-Tabix archives—3 Pan-UKBB African, South Asian and Admixed American AWS S3 archives and the NHGRI-EBI GWAS-SSF v1.0 HELIOS Singapore SG10K multi-ethnic metabolomics archive: UK Biobank TOPMed, UK Biobank HRC/SAIGE, FinnGen R13, Estonian Biobank, CARTaGENE Quebec, EstBB-UKBB NMR Metabolomics, TPMI Taiwan, BioBank Japan, China Kadoorie Biobank, KoGES Korea, FinnGen-MVP-UKBB Meta-Analysis, UKB Imaging Atlas, CLSA, MGI BioVU, Qatar QGP, Pan-UKBB AFR/CSA/AMR, and HELIOS SG10K). It integrates Manhattan, QQ, PheWAS, regional LD, gene locus, and cross-biobank search views with strict regression-scale partitioning, palindromic EAF-flip guards, fail-closed sample-overlap blocking (including undeclared local cohorts and validated overlapGroups), upstream p-value truncation detection (PVAL_TRUNCATED_SUMMARY_STATS), live 500 kb cross-build Wakefield coloc.abf with configurable 50–95% minCsCoverage gating and joint SNP.PP_H4 credible-set narrowing, 5-state Zhong-Prentice cross-ancestry transferability, zero-overlap MIS hierarchical heterogeneity decomposition (Cochran Q/I2, Paule-Mandel tau2, Shapley EAF-vs-beta attribution), SHA-256 snapshot-verified exports, and an optional streaming Rust GWAS-SSF local-release ingestion pipeline (phemesh-ingest) with zero upload of local summary statistics.",
+  "creators": [
+    {
+      "name": "Guo, Nathan",
+      "orcid": "0009-0006-1872-6530",
+      "affiliation": "Data & AI, Temus, Singapore; Precision Health Research, Singapore (PRECISE), Singapore"
+    },
+    {
+      "name": "Lam, Max",
+      "orcid": "0000-0002-4256-7844",
+      "affiliation": "Precision Health Research, Singapore (PRECISE), Singapore; Lee Kong Chian School of Medicine, Nanyang Technological University, Singapore"
+    }
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/npm-temus/PheMesh/tree/v1.0.0",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    }
+  ],
+  "keywords": [
+    "GWAS",
+    "PheWAS",
+    "PheMesh",
+    "PheWeb",
+    "colocalization",
+    "coloc.abf",
+    "fine-mapping",
+    "cross-ancestry",
+    "heterogeneity",
+    "genomics",
+    "biobank",
+    "bioinformatics",
+    "open-science"
+  ],
+  "notes": "Developed without external grant funding. Source repository: https://github.com/npm-temus/PheMesh"
+}
